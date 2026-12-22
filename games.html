@@ -395,10 +395,16 @@ const $  = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- dates, always local so "today" means their today ---------- */
+/* ---------- dates, always Central time (follows daylight saving) ----------
+   Both players share one clock, so the day, the word and the month all flip
+   at midnight Central no matter where each phone is. */
+const GAME_TZ = 'America/Chicago';
 const iso = d => {
-  const p = n => String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone:GAME_TZ,
+    year:'numeric', month:'2-digit', day:'2-digit' })
+    .formatToParts(d).forEach(x => p[x.type] = x.value);
+  return p.year+'-'+p.month+'-'+p.day;
 };
 const TODAY = iso(new Date());
 const MONTH_START = TODAY.slice(0,7)+'-01';
@@ -646,7 +652,8 @@ function renderStrip(){
   const mine = t[me.id], theirs = other() ? t[other().id] : null;
   const lead = theirs ? (mine.points > theirs.points ? 'me'
               : theirs.points > mine.points ? 'them' : null) : null;
-  const monthName = new Date().toLocaleDateString(undefined,{month:'long'});
+  const [sy, sm] = TODAY.split('-').map(Number);
+  const monthName = new Date(sy, sm-1, 1).toLocaleDateString(undefined,{month:'long'});
 
   const col = (p, tal, isLead) =>
     '<div class="side'+(isLead?' lead':'')+'">'+
@@ -998,7 +1005,7 @@ function renderHistory(){
 const ANSWERS = ANSWERS_RAW.match(/.{5}/g);
 const VALID   = new Set(VALID_RAW.match(/.{5}/g));
 
-/* days since 2026-01-01, in local time */
+/* days since 2026-01-01, for a Central-time date string */
 function dayNumber(dateStr){
   const [y,m,d] = dateStr.split('-').map(Number);
   const start = Date.UTC(2026,0,1);
