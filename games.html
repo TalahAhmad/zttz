@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF4F7">
+<title>daily games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFF0F5'/%3E%3Cpath d='M32 50 C14 36 9 27 15 20 C20 14 28 16 32 22 C36 16 44 14 49 20 C55 27 50 36 32 50 Z' fill='%23F0709B'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23FFF' %3EVS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#FFF4F7; --tintA:#FFE4EE; --tintB:#FFF0DF;
+  --card:#FFFCFD; --panel:#FFF6F9;
+  --ink:#4A2234; --soft:#8A6072; --faint:#B795A4;
+  --pink:#F0709B; --deep:#C24C77; --hair:#F7D2E0;
+  --gold:#D9A441; --goldSoft:#FBEFD6;
+  --green:#2F8F66; --greenSoft:#E3F2EA;
+  --mint:#E6F6EE; --mintDeep:#D2EEE0;
+  --greenMid:#4FAE81; --greenSolid:#2A8159; --greenDeep:#1E6B4A;
+  --grey:#9AA5AD;
+  --radius:16px;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Karla",system-ui,sans-serif;
+  --hand:"Caveat",cursive;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  background:
+    radial-gradient(720px 420px at 85% -8%, var(--tintA), transparent 60%),
+    radial-gradient(620px 500px at 0% 14%, var(--mint), transparent 62%),
+    radial-gradient(700px 560px at 102% 92%, var(--mintDeep), transparent 62%),
+    radial-gradient(620px 500px at 0% 104%, var(--tintB), transparent 58%),
+    var(--bg);
+  color:var(--ink); font-family:var(--sans); font-size:15.5px; line-height:1.6;
+  min-height:100svh; -webkit-font-smoothing:antialiased;
+  padding:0 16px calc(40px + env(safe-area-inset-bottom));
+}
+.num{ font-variant-numeric:tabular-nums; }
+button,input{ font:inherit; color:inherit; }
+button{ cursor:pointer; border:none; background:none; }
+.hide{ display:none !important; }
+.wrap{ max-width:600px; margin:0 auto; }
+a{ color:var(--deep); }
+
+/* ---------- top ---------- */
+.homebar{ padding:16px 0 4px; }
+.homebtn{ display:inline-block; font-size:12.5px; font-weight:700; letter-spacing:.04em;
+  text-decoration:none; color:var(--soft); border:1px solid var(--hair);
+  background:rgba(255,255,255,.75); border-radius:999px; padding:7px 15px; transition:.16s; }
+.homebtn:hover{ background:#fff; color:var(--deep); }
+h1{ font-family:var(--serif); font-weight:600; font-size:clamp(30px,7.6vw,42px);
+  letter-spacing:-.02em; margin:14px 0 2px; color:var(--deep); }
+.today{ font-family:var(--hand); font-size:20px; color:var(--pink); margin-bottom:18px; }
+
+/* ---------- auth ---------- */
+.signin{ background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  padding:22px 20px; margin-bottom:18px; }
+.seg-row{ display:flex; gap:6px; background:var(--panel); border:1px solid var(--hair);
+  border-radius:999px; padding:4px; margin-bottom:14px; }
+.seg{ flex:1; padding:8px 10px; border-radius:999px; font-size:13px; font-weight:700;
+  color:var(--soft); transition:.16s; }
+.seg.on{ background:var(--pink); color:#fff; }
+.signin h2{ font-family:var(--serif); font-weight:600; font-size:19px; margin:0 0 3px; }
+.signin p{ margin:0 0 16px; font-size:13.5px; color:var(--soft); }
+.fld{ margin-bottom:10px; }
+.fld label{ display:block; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--faint); font-weight:700; margin-bottom:5px; }
+.fld input{ width:100%; background:#fff; border:1px solid var(--hair); border-radius:10px;
+  padding:12px 13px; font-size:16px; }
+.fld input:focus{ outline:none; border-color:var(--pink); }
+.go{ width:100%; background:var(--pink); color:#fff; font-weight:700; letter-spacing:.03em;
+  padding:13px; border-radius:999px; transition:.16s; }
+.go:hover{ background:var(--deep); }
+.go:disabled{ opacity:.55; cursor:default; }
+.msg{ font-size:12.5px; min-height:1.2em; margin-top:9px; color:var(--soft); }
+.msg.err{ color:#C0392B; } .msg.ok{ color:var(--green); }
+
+/* ---------- versus strip ---------- */
+.versus{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px;
+  background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  padding:18px 14px; margin-bottom:12px; }
+.side{ text-align:center; position:relative; }
+.side .av{ width:46px; height:46px; border-radius:50%; margin:0 auto 7px; display:grid;
+  place-items:center; font-family:var(--serif); font-weight:600; font-size:20px; color:#fff; }
+.side .nm{ font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--soft); font-weight:700; }
+.side .pts{ font-family:var(--serif); font-weight:600; font-size:34px; line-height:1.05; }
+.side .sub{ font-size:11px; color:var(--faint); }
+.side.lead .pts{ color:var(--gold); }
+.crown{ position:absolute; top:-13px; left:50%; transform:translateX(-50%); font-size:15px; }
+.vs{ font-family:var(--serif); font-style:italic; font-size:17px; color:var(--faint); }
+.seasonrow{ text-align:center; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--faint); margin:-4px 0 18px; }
+
+/* ---------- sections ---------- */
+.lbl{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint);
+  font-weight:700; margin:24px 0 9px; }
+.card{ background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  overflow:hidden; margin-bottom:11px; }
+
+/* ---------- a game row ---------- */
+.g{ padding:15px 16px; border-bottom:1px solid var(--hair); }
+.g:last-child{ border-bottom:none; }
+.g-top{ display:flex; align-items:center; gap:10px; margin-bottom:11px; }
+.g-nm{ font-family:var(--serif); font-weight:600; font-size:17px; }
+.g-u{ font-size:11px; color:var(--faint); letter-spacing:.1em; text-transform:uppercase; }
+.g-top .sp{ flex:1; }
+.play{ font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  text-decoration:none; color:var(--deep); border:1px solid var(--hair);
+  border-radius:999px; padding:6px 13px; background:var(--panel); transition:.16s; }
+.play:hover{ background:var(--pink); color:#fff; border-color:var(--pink); }
+.duel{ display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:stretch; }
+.slot{ background:var(--panel); border:1px solid var(--hair); border-radius:11px;
+  padding:9px 10px; text-align:center; min-height:62px;
+  display:flex; flex-direction:column; justify-content:center; gap:3px; }
+.slot .who{ font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--faint); font-weight:700; }
+.slot .val{ font-family:var(--serif); font-weight:600; font-size:21px; line-height:1.1; }
+.slot .val.none{ font-family:var(--hand); font-size:17px; color:var(--faint); font-weight:500; }
+.slot.win{ background:var(--goldSoft); border-color:#EBD2A0; }
+.slot.win .val{ color:#9C6F18; }
+.mid{ display:grid; place-items:center; font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--faint); font-weight:700; min-width:34px; }
+.verdict{ margin-top:9px; font-family:var(--hand); font-size:17px; text-align:center; color:var(--soft); }
+.verdict.w{ color:var(--gold); } .verdict.l{ color:var(--faint); } .verdict.t{ color:var(--green); font-weight:500; }
+
+/* score entry */
+.entry{ margin-top:11px; padding-top:11px; border-top:1px dashed var(--hair); }
+.pips{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+.pip{ min-width:40px; height:40px; padding:0 10px; border-radius:10px; border:1px solid var(--hair);
+  background:#fff; font-weight:700; font-size:15px; color:var(--soft); transition:.14s; }
+.pip:hover{ border-color:var(--pink); color:var(--deep); }
+.pip.on{ background:var(--pink); border-color:var(--pink); color:#fff; }
+.pip.x{ color:#C0392B; }
+.pip.x.on{ background:#C0392B; border-color:#C0392B; color:#fff; }
+.inline{ display:flex; gap:7px; justify-content:center; align-items:center; }
+.inline input{ width:112px; text-align:center; background:#fff; border:1px solid var(--hair);
+  border-radius:10px; padding:10px; font-size:16px; font-variant-numeric:tabular-nums; }
+.inline input:focus{ outline:none; border-color:var(--pink); }
+.save{ background:var(--deep); color:#fff; font-weight:700; font-size:13px; letter-spacing:.04em;
+  border-radius:999px; padding:10px 18px; }
+.save:hover{ background:var(--pink); }
+.clr{ font-size:11.5px; color:var(--faint); text-decoration:underline; }
+
+/* ---------- paste ---------- */
+.paste{ padding:14px 16px; }
+.paste textarea{ width:100%; min-height:58px; resize:vertical; background:#fff;
+  border:1px solid var(--hair); border-radius:11px; padding:11px 12px; font-size:14px;
+  font-family:var(--sans); }
+.paste textarea:focus{ outline:none; border-color:var(--pink); }
+.paste .hint{ font-size:12px; color:var(--faint); margin-top:7px; }
+
+/* ---------- standings table ---------- */
+table.tbl{ width:100%; border-collapse:collapse; }
+table.tbl th{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint);
+  font-weight:700; text-align:right; padding:11px 14px 7px; }
+table.tbl th:first-child{ text-align:left; }
+table.tbl td{ padding:10px 14px; border-top:1px solid var(--hair); text-align:right;
+  font-variant-numeric:tabular-nums; }
+table.tbl td:first-child{ text-align:left; font-weight:500; }
+table.tbl th:last-child{ color:var(--green); }
+table.tbl tr.me td:first-child::after{ content:" (you)"; color:var(--faint); font-weight:400; font-size:12px; }
+.rec{ font-size:12.5px; color:var(--soft); }
+
+/* ---------- history ---------- */
+.day{ padding:11px 15px; border-bottom:1px solid var(--hair); display:flex;
+  align-items:center; gap:11px; }
+.day:last-child{ border-bottom:none; }
+.day .dt{ font-size:12px; color:var(--soft); min-width:58px; }
+.day .chips{ display:flex; gap:5px; flex-wrap:wrap; flex:1; }
+.chip{ font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--hair);
+  background:var(--panel); color:var(--soft); }
+.chip.t{ background:var(--goldSoft); border-color:#EBD2A0; color:#9C6F18; font-weight:700; }
+.day .won{ font-family:var(--serif); font-weight:600; font-size:15px; }
+.empty{ text-align:center; color:var(--faint); font-size:13.5px; padding:26px 14px; }
+.empty .hand{ font-family:var(--hand); font-size:18px; }
+
+/* ---------- game picker ---------- */
+.gtiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.gtile{ background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  padding:14px 13px; text-align:left; transition:.16s; min-height:112px;
+  display:flex; flex-direction:column; gap:5px; }
+.gtile:hover{ border-color:var(--pink); transform:translateY(-2px); }
+.gtile:focus-visible{ outline:2px solid var(--deep); outline-offset:2px; }
+.gtile .tn{ font-family:var(--serif); font-weight:600; font-size:16px; line-height:1.15; }
+.gtile .ts{ font-size:11.5px; color:var(--faint); }
+.gtile .tv{ margin-top:auto; font-family:var(--serif); font-weight:600; font-size:17px; }
+.gtile .tv small{ font-size:12px; color:var(--faint); font-weight:400; font-family:var(--sans); }
+.gtile .flag{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; }
+.gtile.won{ border-color:#EBD2A0; background:linear-gradient(180deg,var(--goldSoft),var(--card) 70%); }
+.gtile.won .flag{ color:#9C6F18; }
+.gtile.lost .flag{ color:var(--faint); }
+.gtile.tied .flag{ color:var(--green); }
+.gtile.turn{ border-color:var(--pink); }
+.gtile.turn .flag{ color:var(--deep); }
+.gtile.zword{ border-color:#BFE3D0; background:linear-gradient(180deg,#F6FCF9,var(--card) 70%); }
+.gtile.zword:hover{ border-color:var(--greenSolid); }
+.gtile.zword .tn{ color:var(--greenDeep); }
+
+/* ---------- one game, opened ---------- */
+.back{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+  color:var(--soft); border:1px solid var(--hair); background:var(--card);
+  border-radius:999px; padding:7px 14px; margin-bottom:12px; transition:.16s; }
+.back:hover{ color:var(--deep); border-color:var(--pink); }
+.ghead{ display:flex; align-items:baseline; gap:10px; margin-bottom:10px; }
+.ghead h2{ font-family:var(--serif); font-weight:600; font-size:24px; margin:0; letter-spacing:-.01em; }
+.ghead .u{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+.ghead .sp{ flex:1; }
+
+/* ---------- Z Word  (green, it is Z's game) ---------- */
+#zwordWrap .lbl{ color:var(--greenSolid); }
+#zwordWrap .card{ border-color:#BFE3D0; background:linear-gradient(180deg,#F6FCF9,var(--card) 60%); }
+.g[data-g="zword"] .play{ background:var(--greenSoft); border-color:#BFE3D0; color:var(--greenDeep); }
+.g[data-g="zword"] .play:hover{ background:var(--greenSolid); color:#fff; border-color:var(--greenSolid); }
+.g[data-g="zword"] .g-nm{ color:var(--greenDeep); }
+
+.zw{ padding:16px; text-align:center; }
+.grid{ display:grid; grid-template-rows:repeat(6,1fr); gap:5px; justify-content:center;
+  margin-bottom:12px; }
+.grow{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+.tile{ width:clamp(40px,11.4vw,50px); height:clamp(40px,11.4vw,50px);
+  display:grid; place-items:center; border:2px solid var(--hair); border-radius:8px;
+  font-family:var(--serif); font-weight:600; font-size:clamp(19px,5.4vw,24px);
+  text-transform:uppercase; background:#fff; transition:background .25s, border-color .25s, color .25s; }
+.tile.fill{ border-color:var(--faint); }
+.tile.hit{ background:var(--green); border-color:var(--green); color:#fff; }
+.tile.near{ background:var(--gold); border-color:var(--gold); color:#fff; }
+.tile.miss{ background:var(--grey); border-color:var(--grey); color:#fff; }
+.tile.pop{ animation:pop .12s ease-out; }
+@keyframes pop{ from{ transform:scale(.9);} }
+.grow.bad{ animation:shake .4s; }
+@keyframes shake{ 25%{transform:translateX(-6px)} 50%{transform:translateX(6px)} 75%{transform:translateX(-3px)} }
+.kb{ display:flex; flex-direction:column; gap:5px; align-items:center; }
+.krow{ display:flex; gap:4px; justify-content:center; width:100%; }
+.key{ flex:1; max-width:38px; height:46px; border-radius:7px; background:var(--panel);
+  border:1px solid var(--hair); font-weight:700; font-size:13px; text-transform:uppercase;
+  display:grid; place-items:center; transition:.14s; }
+.key.wide{ max-width:58px; font-size:10.5px; letter-spacing:.04em; }
+.key:hover{ background:#fff; }
+.key.hit{ background:var(--green); border-color:var(--green); color:#fff; }
+.key.near{ background:var(--gold); border-color:var(--gold); color:#fff; }
+.key.miss{ background:var(--grey); border-color:var(--grey); color:#fff; opacity:.75; }
+.zwmsg{ font-family:var(--hand); font-size:19px; min-height:1.5em; margin:4px 0 10px; color:var(--deep); }
+.zwdone{ padding:18px 16px; text-align:center; }
+.zwdone .big{ font-family:var(--serif); font-weight:600; font-size:25px; color:var(--deep); }
+.zwdone .sm{ font-size:13px; color:var(--soft); margin-top:3px; }
+
+
+/* ---------- top level tabs ---------- */
+.topnav{ display:flex; gap:6px; background:var(--panel); border:1px solid var(--hair);
+  border-radius:999px; padding:4px; margin-bottom:16px; }
+.tnav{ flex:1; padding:9px 10px; border-radius:999px; font-size:13.5px; font-weight:700;
+  color:var(--soft); transition:.16s; }
+.tnav.on{ background:var(--pink); color:#fff; }
+.tnav[data-v="questions"].on{ background:var(--greenSolid); }
+.tnav:focus-visible{ outline:2px solid var(--deep); outline-offset:2px; }
+
+/* ---------- questions ----------
+   the whole tab swaps pink for green by overriding two tokens here,
+   so every chip, label, focus ring and counter inside follows            */
+#questionsView{ --pink:var(--greenSolid); --deep:var(--greenDeep); }
+
+.dua{ font-family:var(--hand); font-size:19px; color:var(--greenDeep); text-align:center;
+  background:var(--greenSoft); border:1px solid #BFE3D0; border-radius:var(--radius);
+  padding:15px 18px; margin-bottom:12px; line-height:1.4; }
+.prog{ display:flex; gap:10px; margin-bottom:14px; }
+.pcard{ flex:1; background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  padding:12px 14px; text-align:center; }
+.pcard .who{ font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--faint); font-weight:700; }
+.pcard .n{ font-family:var(--serif); font-weight:600; font-size:25px; line-height:1.15; }
+.pcard .n small{ font-size:13px; color:var(--faint); font-weight:400; }
+.bar{ height:5px; border-radius:99px; background:var(--panel); margin-top:7px; overflow:hidden; }
+.bar i{ display:block; height:100%; border-radius:99px; transition:width .4s ease; }
+
+.chips{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 10px; margin-bottom:4px;
+  scrollbar-width:none; }
+.chips::-webkit-scrollbar{ display:none; }
+.sch{ flex:0 0 auto; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px;
+  border:1px solid var(--hair); background:var(--card); color:var(--soft); white-space:nowrap;
+  transition:.16s; }
+.sch.on{ background:var(--deep); border-color:var(--deep); color:#fff; }
+.sch .c{ opacity:.7; font-weight:400; margin-left:4px; }
+
+.qc{ background:var(--card); border:1px solid var(--hair); border-radius:var(--radius);
+  padding:16px 16px 14px; margin-bottom:11px; }
+.qnum{ font-family:var(--serif); font-weight:600; font-size:13px; color:var(--pink); }
+.qtext{ font-family:var(--serif); font-weight:600; font-size:17px; line-height:1.3;
+  margin:3px 0 4px; }
+.qnote{ font-family:var(--hand); font-size:16px; color:var(--faint); margin-bottom:6px; }
+.ans{ margin-top:11px; }
+.ans .lab{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; font-weight:700;
+  margin-bottom:5px; display:flex; align-items:center; gap:7px; }
+.ans .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+.ans textarea{ width:100%; min-height:76px; resize:vertical; background:var(--panel);
+  border:1px solid var(--hair); border-radius:11px; padding:11px 12px; font-size:15px;
+  font-family:var(--sans); line-height:1.55; }
+.ans textarea:focus{ outline:none; border-color:var(--pink); background:#fff; }
+.theirs{ background:var(--panel); border:1px solid var(--hair); border-radius:11px;
+  padding:11px 12px; font-size:15px; line-height:1.55; white-space:pre-wrap; }
+.theirs.blank{ font-family:var(--hand); font-size:16px; color:var(--faint); }
+.saved{ font-size:11px; color:var(--green); min-height:1.2em; margin-top:4px; text-align:right; }
+.jump{ display:block; width:100%; text-align:center; background:var(--card);
+  border:1px solid var(--hair); border-radius:999px; padding:11px; font-size:13px;
+  font-weight:700; color:var(--deep); margin-bottom:14px; }
+.jump:hover{ background:var(--pink); color:#fff; border-color:var(--pink); }
+
+footer{ text-align:center; padding:28px 0 8px; font-family:var(--hand);
+  font-size:17px; color:var(--faint); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="homebar"><a class="homebtn" href="index.html">&larr; home</a></nav>
+  <h1>Daily games</h1>
+  <div class="today" id="todayLabel"></div>
+
+  <!-- sign in / create account -->
+  <section class="signin hide" id="signin">
+    <div class="seg-row">
+      <button class="seg on" id="segIn" type="button">Sign in</button>
+      <button class="seg" id="segUp" type="button">Create account</button>
+    </div>
+    <p id="authHint">Same login as your workouts page.</p>
+    <div class="fld hide" id="nameFld"><label for="nm">Name on the board</label>
+      <input id="nm" maxlength="20" placeholder="Z"></div>
+    <div class="fld"><label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username"></div>
+    <div class="fld"><label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password"></div>
+    <button class="go" id="goBtn">Sign in</button>
+    <div class="msg" id="authMsg"></div>
+  </section>
+
+  <!-- signed in, but this account is not on the board yet -->
+  <section class="signin hide" id="claim">
+    <h2>One more thing</h2>
+    <p>This login is not on the board yet. Pick the name you want next to your scores.</p>
+    <div class="fld"><label for="claimNm">Name</label>
+      <input id="claimNm" maxlength="20" placeholder="Z"></div>
+    <button class="go" id="claimBtn">Join the board</button>
+    <div class="msg" id="claimMsg"></div>
+  </section>
+
+  <div id="app" class="hide">
+    <nav class="topnav" id="topnav">
+      <button class="tnav on" data-v="games" type="button">Games</button>
+      <button class="tnav" data-v="questions" type="button">100 Questions</button>
+    </nav>
+
+    <div id="questionsView" class="hide"></div>
+
+    <div id="gamesView">
+    <div id="scoreStrip"></div>
+    <div id="todayWrap"></div>
+    <div id="zwordWrap"></div>
+    <div id="standWrap"></div>
+    <div id="histWrap"></div>
+    </div>
+    <footer>z &amp; t &middot; <a href="#" id="out" style="color:inherit">sign out</a></footer>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const ANSWERS_RAW="abouttheirtherewhichwouldotherfirstthinkcouldthesewhererightbeinggoingstillneverthoseworldgreatwhileeverystatethreesincethinghouseplaceagainfoundmightmoneynightuntildoinggroupwomenstarttodaypointmusicpowerwatersmallwhiteorderpartythankblackwholemaybestoryleastearlylocalvideoyoungcourtgivenleveloftensouthknownlargewrongalongclassclosecausehappyhumanwomanleavenorthwatchlightshorttakenthirdamongcheckheartchildmajormediaphonegonnaquitefinalfrontreadybringheardmarchstudyclearmonthboardfieldfightforceissuepricespacetotalabovesharesensebreakeventsorryguesslearnalonemovietriedworthsoundvalueroundstandstuffdrivegreenmatchmodeltrustrangetradechieflowerstylechinastagetitleenjoycoverlegalsevenstaffsuperunionbeganbuiltcrazydailypapervoicewhoseearthbelowoffersleeptabletruthbuildpiecevisitwannawroterivershallspeakwritealbumeightfunnypeacespentstoretrackaheadallowbrownmovedradiocrossfocuslovedspeedextraquickagreecleanphotoscenespendcoachheavytrainclaimgottahoteljudgenamedbrainfloorimagemeantreachcivildancestocktrumpworstbeachcolordreamgrandsweettouchdoubtdrinkshownbasiccarrycrimefullyjapanplantsmithworseawardblockpeteravoidcatchcoasttrialtrulyqueenbrokeglasspriorroyalservebegintwiceworrybrandcountfreshmouthownerscalescoresmartthrowclickfaithlouismetalagentapplybasisenterprimewasteweirdadultgradestoneapartawarefifthproudbirthlaborluckyprovetoughappledresshorsemagicstickfrankguideraisetreatyouthhenryexistguardshootsolidsporttasteharryhelloplaneshapeuppercheapjointsteeltiredcrowdenemylimitoceanproofchairhonoremailstucksugardramaentrygrantgrownlyingroutesavedsmokesquadteachabuseangrylaughlunchstormactorchainequalquietspliturbanfaultphasesmiletruckblamefalsefirednovelshirtcreamgiantmayorminorthemeusualdraftdrunkspokeupsetcycleasideemptykindaprizeruraladmitfavorframeguestbunchfruitindexshiftstoodtightcrowngracechosecrashdepthdirtyerrornoisepanelplateshamebiblecablemultiprintsightbroaddrawnmotorsolarblindbriefchestdebutpaintpilotsteamexactquotesweartrendbreadinnerromantowerwheelprideroughsmelltopiclewissharptrickaudiochartmountoccurargueawfulboundcloudloosemoralshockthickthrewangelbonusflashgrossrefertrailunclechaseidealjimmykellyclocklabelnakedpitchpizzaplainangercomicghostskillsolvetrashboostdutchknifesaintstealtransbuddydelayelitelayermarrynurserugbysheetbenchmedalrogershellsillyangleforumgrasshencerapidsixthvalidvitalcreekfraudhoneyratioscaryspellswordbegundaddydrovegloryjuicelogicstripdozenfancyknockoughtfloodmariarallyswingalertarenabillybravefleetrobinshakeshoreblastpoundpunchmousepianoslavecraftsauceslidetigeralienbeastcandydatedfiftyrelaxalarmglobesparechaosoperaquestanimejerryloverpanicscopealphabrickmercyscrewvenuehabitnavalnoblerobotterrytoxicwoundassetbakerbrushessaymakersnakeultrausagebobbycanalclimbfluidnastyperrytwistunityblownfencestoledealtfleshfortylaserloyalpatchradarvillaadoptbladecargohumornervesandysheeptracechillgrainlivermetroriflerivalsleptspraysuiteverseblesschuckcouchcrushgenreleaseshinetweetinterreactrockyshadevocalyieldbaconburstcostasaladstakeswiftwelshawakeblankcurveharshhurrymasonnancyorganpearlsweatalikearrowcabineagleeatenguilthaventheftvalvecharmcrueldeltaridgetribecanonstampvoterwitcharraybellyboothcliffderbyfatallemonouttasharkdairydiarydrillmeterolivesetupskullsmashbasinbreedbridechickfairyfreakgrieflodgemeritmicrorebeltoothviralwidowbeardcursedrainflameintelninthpennypettyreignscaresunnycheatcheerelderfiberpulserealmshoutalterbrassgraphshookstack";
+const VALID_RAW="aaliiabacaabackabaftabampabaseabashabateabbeyabbotabeamabeleabhorabideabmhoabodeabohmabortaboutaboveabuseabuzzabysmabyssacariaccelacerbachooaciniacornacridactinactoracuteadageadaptaddaxadderaddleadeptadieuadiosadmanadmenadminadmitadmixadobeadoptadoreadornadownadultadustaeciaaedesaegisaerieaeronaffixafireafootaforeafoulafritagainagamaagapeagateagaveagentaggeraggieaggroagileagingagistagitaagletagleyaglowagoneagonyagoraagreeagricagronaheadaidedaioliaisleaitchakenealackalarmalaryalatealbumalderaldolalephalertalgaealgalalgidalginalgoraliasalibialienalignalikealkydalkylallayalleealleyallotallowalloyallylaloftalohaaloinalonealongaloofaloudalphaaltaralteralulaamahsamainamassamazeamberambitambleambryamendamentamiceamideamigoamineaminoamissamityamnioamongamourampleamuseanconanearaneleanentangelangerangleangryangstanileanimaanimeanionaniseankhsankleankusannalannexannoyannulanodeanoleanticantiqantreantsyanvilaortaapaceapartapeakaperyaphidaphisapianapishapneaaportappelappleapplyapronapsisapterarborarchtardebardorarealarecaarenaareteargalargilargolargonargotarguearielarisearmetarmoraroidaromaarosearrasarrayarrisarrowarsedarsisarsonartelartsyascotascusasdicasideaskedaskewaspenaspicassaiassayassetassocasterastiratiltatlasatmanatollatomyatoneatonyatriaatripattaratticaudioauditaugeraughtauguraulicaulosauralaurarauricaurumauxinavailavastavensavertavianavoidavoirawaitawakeawardawareawashawfulawokeaxialaxiomayahsazideazineazoicazoleazoteazurebabelbabulbaccybaconbadgebagelbaggybairnbaizabaizebakedbakerbalasbaldybalerbalkyballsballybalmybalsabanalbandybanjobannsbardebargebaricbaritbarmybaronbarrebaryebasalbasicbasilbasinbasisbassobastebatchbatedbathebathsbatikbatonbattybawdybayoubazarbeachbeadybeamybeanobeardbeastbeautbebopbedelbedewbedimbeechbeefybeerybefitbefogbeganbegatbegetbeginbegotbegumbegunbeigebeingbelaybelchbelgabeliebellebellybelowbenchbendybennebennyberetberryberthberylbesetbesombesotbetelbethsbettabevelbevvybezelbhajibhangbialybiblebicepbiddybidetbieldbifidbightbigotbijoubikerbilbobilgebillybimahbimbobinalbingebingobiomebiotabipedbipodbirchbirthbisonbitchbiterbittyblackbladeblahsblainblameblandblankblareblaseblastblateblazebleakblearbleatbleedbleepblendblessblimpblindbliniblinkblissblitzbloatblockblokeblondbloodbloombloopblownblowybluetblueybluffbluntblurbblurtblushboardboartboastbobbybodgeboffobogeyboggybogieboglebogonbogusboinkbolusbombeboncebonedbonerbongobonnebonnybonusbonzeboobyboongboostboothbootyboozeboozyborakboraxborerboricborneboronboskybosombosonbossybotchbotelbothyboughbouleboundbousebovidbowedbowelbowerbowseboxerboyarboylabracebrachbractbraidbrailbrainbrakebrandbrantbrashbrassbravebravobrawlbrawnbraxybrazebreadbreakbreambredebreedbrentbrevebribebrickbridebriefbrierbrillbrinebringbrinkbrinybriskbroadbrochbrockbroilbrokebroncbroodbrookbroombrosebrothbrownbruinbruitbrumebruntbrushbrutebubalbubbabuckobuddybudgebuenobuffobuggybuglebuildbuiltbulgebulgybulkybullabullybumphbumpybunchbuncobunnyburanburbsburetburghburinburkaburkeburlyburntburroburrybursaburseburstbusbybusedbushybustybutchbuteobuttebuttybututbutylbuxombuyerbwanabylawbywaycabalcabbycabincablecabobcacaocachecacticadetcadgecadrecagedcageycairdcairncallacalvecalyxcamelcameocampocampycanalcandycanercannacannycanoecanoncansocanstcantocantscantycapercaponcaputcaratcarbscarercaretcargocarnycarobcarolcaromcarpicarrycarsecartecarvecasedcastecatchcatercattycaudacaulkcausecaviecavilceasececalcecumcedarcederceibacelebcellacellocelomcensecentocentsceorlceriacericcesarcestachafechaffchainchairchalkchampchantchaoschapechardcharecharmcharrchartcharychasechasmcheapcheatcheckcheekcheepcheerchelachemochertchesschestchevychewychiaochickchicochidechiefchildchilichillchimbchimechimpchinachinechinkchinochirkchirmchirpchirrchivechivychockchoirchokecholichompchookchordchorechosechronchuckchufachuffchumpchunkchurlchurnchurrchutechylechymecidercigarciliacimexcinchcircacirriciscocivetciviccivilclackcladeclaimclampclangclankclaroclaryclashclaspclassclaveclavicleanclearcleatcleekcleftclepeclerkclickcliffclimbclimeclineclingclinkcloakclockclombclompcloneclonkcloseclothcloudcloutcloveclowncluckclumpclungclunkclviiclxiiclxivclxixclxvicoachcoactcoalycoastcoaticobiacoblecobracoccicockycocoacodercodexcodoncogoncoigncoleycoliccollycoloncolorcolzacombecombocomdgcometcomfycomiccommacompoconchcondocongaconiccontdcontecontocooeecoombcopalcopaycopracopsecoralcorercorgicoriacorkycornucornycorpscorsecoseccosetcostacostecottacouchcoughcouldcountcoupecourtcouthcovencovercovetcoveycovincowercoxaecoypucozencraalcrackcraftcrakecrampcranecrankcrapecrapscrapycrashcrasscratecravecrawlcrazecrazycreakcreamcredocreedcreekcreelcreepcremecrepecreptcresscrestcrickcriercrimecrimpcrinecrispcroakcrockcroftcronecronkcronycrookcrooncrorecrosscroupcrowdcrowncrozecruckcrudecruelcruetcruftcrumbcrumpcrusecrushcrustcrwthcryptcrystcubbycubebcubercubiccubitcuddyculchculetculexcullyculpacumincupelcupidcuppacurchcurdycuredcurercuretcuriacuriecuriocurlycurrycursecurvecurvycuseccushycutchcuteycutiecutincutiscuttycutupcycadcyclecylixcymarcyniccytondachadaddydaffydailydairydaisydallydamandamardancedandydaniodarerdaricdarkydateddaterdatumdaubedauntdavitdazedddingdealtdearydeathdebagdebitdebusdebutdecafdecaldecaydecordecoydedaldeifydeigndeistdeitydekkodelaydelftdeltadelvedemitdemondemurdenardenimdenomdensedepthderbyderivdermaderrydeterdetoxdeucedevildewandhobidholedhotidiarydiazodicesdiceydicotdictadidstdightdigitdildodillydinardinerdingedingodingydinkydiodedippydipsodirgedirtydiscodishyditchditsydittodittydivandiverdivotdivvydiwandixiedizendizzydobbydobladobradobrododgedodgydoggodoggydogiedogmadoilydoingdolcedollydolordoneedongadonnadonnedonordoozydoperdopeydorkydortydoterdottydoubtdoucedoughdoumadousedowdydoweldowerdowiedownydowrydowsedoyendozendraffdraftdraindrakedramadrankdrapedrawldrawndreaddreamdreardregsdressdrierdriftdrilldrinkdrivedroiddroitdrolldronedrooldroopdrossdrovedrowndruiddrunkdrupedrusedryaddryerducalducatduchyduckyductsduliadullydulsedumbodummydumpyduncedunnoduomoduperdupleduppydurradurstdurumduskydustydutchduvetdwarfdweebdwelldweltdyingeagereagleeagreearlyeartheaseleateneaterebonyeclatedemaedgeredictedifyeduceeducteerieegestegreteidereidoseighteikonejectelandelateelbowelderelectelegyelemielfinelideeliteelopeeludeeluteelverelvesemailembayembedemberembowembusemceeemendemeryemmeremmetemojiemoteemptyenactenateendowendueenemaenemyenginenjoyennuiensueenterentryenvoienvoyeosinepactephahephodephorepochepodeepoxyequalequipequiveraseerectergoterodeeroseerroreructerugoerupteskeressayesterestopetherethicethosethyletudeevadeeventeverteveryevicteviteevokeexactexaltexcelexeatexertexileexineexistexpatexpelextolextraexudeexultexurbeyrirfablefacetfaddyfadgefaenafagotfaintfairyfaithfakerfakirfalsefancyfangofannyfanonfaqirfaradfarcefarcifarcyfatalfatsofattyfatwafaughfaultfaunafauvefavorfavusfazedfeastfecalfecesfecitfeezefeignfeintfelidfellafellyfelonfemmefemurfencefennyfeoffferalferiafermifernyferryfetalfetchfetidfetorfetusfeuarfeverfiberfichefichuficusfidgefieldfiendfieryfiferfifthfiftyfightfilarfilchfilerfiletfillyfilmyfilthfilumfinalfinchfinisfinnyfiredfirerfirryfirstfirthfishyfitchfitlyfixedfixerfizzyfjeldfjordflackflailflairflakeflakyflameflankflareflashflaskflawyfleamfleckfleetfleshflickflierflingflintflirtflitefloatflockflongfloodfloorflorafloryflossflourfloutflownflufffluidflukeflukyflumeflumpflungflunkfluorflushfluteflutyflybyflytefoamyfocalfocusfoehnfoggyfoistfoliafolicfoliefoliofollyfootyforayforbyforcefordoforgeforgoformefortefortyforumfossafossefoundfountfoveafoyerfrackfrailframefrancfrankfraudfreakfremdfrenafreshfriarfrillfriskfrithfritzfrizefrizzfrockfrondfronsfrontfrorefroshfrostfrothfrownfrozefruitfrumpfryerfubsyfucusfudgefugalfuggyfuguefullyfungifungofunkyfunnyfuranfurorfurryfurzefurzyfuseefusilfussyfustyfutonfuzzygabbygablegadidgaffegailygalahgaleagalopgambagamicgamingammagammygamutganefganjaganofgappygassygatorgaudygaugegauntgaussgauzegauzygavelgawkygazergeckogeekygeesegelidgemmagemmygemotgenesgenetgenicgeniegeniigenipgenitgenoagenregenrogenusgeodegeoidgerahgermygessogetupghazighostghoulghyllgiantgiddygigotgiguegimelgimmegimpyginnygipongirlygirthgivengivergizmoglacegladeglairglandglansglareglaryglassglazegleamgleanglebegledegleetglideglintglitzgloamgloatglobegloomgloryglossgloveglozeglueyglumegluonglyphgnarlgnashgnomegodlygofergoinggolemgollygonadgonergonifgonnagonzogoodsgoodygooeygoofygoosegoosygopakgoralgorgegorsegothsgottagougegourdgoutygowangoyimgracegradegraftgrailgraingrandgrantgrapegraphgraspgrassgrategravegravygrazegreatgrebegreedgreengreetgridegriefgriftgrillgrimegrimygrindgripegristgrithgritsgroangroatgroingroomgropegrossgroszgroupgroutgrovegrowlgrowngruelgruffgrumegrumpgruntguacoguanoguardguavaguessguestguideguildguileguiltguisegulaggulchgulesgullygumbogummagummygungegungygunkygunnyguppygurgegushygussygustogustygutsyguttaguttyguyotgypsygyralgyrongyrushabithacekhadsthafizhaikuhairyhajeshajjihakimhalalhalonhalvehamalhammyhamzahancehandyhaolehappyhardyharemharpyharryharshhastehastyhatchhaterhaughhaulmhaunthavenhaverhavochawsehazanhazelhazerhdqrsheadyheardheartheathheaveheavyhederhedgeheftyheisthelixhellohelothelvehemalhemicheminhencehengehennahenryherbyheronhertzhethshewerhexadhexylhiderhighshighthijabhikerhillyhilumhingehinnyhippohippyhirerhitchhoardhoarshoaryhobbyhocushoganhoickhoisthokeyhokkuhokumholeyhollyhomerhomeyhonerhoneyhonkyhonorhoochhooeyhookyhopedhorahhoralhordehormehornyhorolhorsehorsthostahotelhoughhoundhourihousehovelhoverhowdyhubbyhuffyhulkyhumanhumichumidhumorhumphhumpyhumushunchhunkyhurdshurryhursthuskyhussyhutchhydrahydrohyenahyinghymenhyoidhyphahyraxhysoniambiichoricilyicingictusidealidiomidiotidleridylliglooihramileacilealileumileusiliaciliumillusimageimagoimbueimideimineimmiximpelimplyinaneinboxincurincusindefindexindicindieinducineptinertinferinfininfraingleingotinioninkleinnerinnitinstrintelinterintroinureinurnioctliodicioniciradeirateironyirregisletisseiissueistleitchyivoryixtleizardjabotjacaljadedjaggyjakesjalapjammyjapanjauntjazzyjeansjebeljellojellyjemmyjennyjeridjerkyjerryjettyjeweljiffyjihadjimmyjingojinnijiveyjockojointjoistjokerjokeyjollyjoltyjorumjoulejoustjowlyjudgejugaljugumjuicejuicyjulepjumbojumpyjuncojuntajuponjuraljuratjureljurorjuttykafirkaiakkalifkalpakanjikanzukaphskapokkappakaputkaratkarmakarstkashakaurikayakkazookebabkedgekellykenafkendokentekerneketchkevelkhakikhedakhoumkiangkickykiddokindakindskininkinkykioskkittyklongkloofklugeklutzknackknavekneadkneelknellkneltknifeknishknockknollknoutknownknurlkoalakoinekookykopjekormakraalkraftkraitkrautkrillkronakronekroonkudoskudzukukrikulakkuruskvasskylixlabellabialaborladenladlelaganlagerlairdlaitylakhslamialanailancelankylapellapinlapselarchlardylareslargelargolarumlarvalaserlassolatchlatexlathelathilathslathylatkelattelaughlayerlayuplazarleachleafyleakyleaptlearnleaseleashleastleaveledgeleechleeryleftylegallegesleggylegitlemanlemmalemmelemonlemurlenislentoleoneleperleptaletheletupleveelevelleverlevinlewislexislianaliardlibellibralicitliegeliferliganligerlightlikenlilaclimbolimenlimeylimitlindylinedlinenlinerlingolininlintylipidlippylislelitasliterlithelitholivenliverlividlivrellamallanoloachloamyloathlobarlobbylocallocumlocuslodenlodgeloessloftyloganloggylogialogicloginlogonlollylonerlongeloobyloonyloopylooseloppyloranlorislorryloselloserloticlottolotusloughlouisloupelouselousylovedloverloveylowerlowlyloyallubralucidluckylucreludicluffalumenlumpylunarlunchlungelungilupuslurchlurexlurgyluridlushylustylxviilyinglymphlynchlyriclysinlysislyssalyticlyttamacawmachomaclemacromadammafiamagicmagmamagusmaizemajormakermalarmaltymambamambomameymammamammymanatmangamangemangomangymaniamanicmankymanlymannamanormansemantamanufmaplemarchmargemariamarkamarrymarshmasermasonmassymatchmateymatinmattematzomaundmauvemavenmavismaximmaybemayormaystmealymeantmeanymeatymeccamedalmediamedicmeinymeleemelicmelonmercymergemeritmerlemerrymesicmesnemesonmessymetalmetermethsmeticmetismetromezzomicromiddymidgemidstmiffymightmikvamilchmilermiliamilitmilkymimesmimicminceminermingyminimminkeminormintyminusmirinmirthmirzamisdomisermissymistymitermitismixedmixermnememochamodalmodelmodemmoggymogulmohurmoiremoistmolalmolarmoldymollymommymonadmonasmondemoneymongomontemonthmoochmoodymoonymoosemopedmopermopeymoralmoraymorelmoresmoronmorphmorsemoseymossymotelmotetmothsmothymotifmotormottemottomoundmountmournmousemousymouthmovedmovermoviemowermoxiemucinmuckymucormucromucusmuddymudramuftimuggymujikmulchmulctmuleymullamultimummymumpsmunchmuralmurexmurkymurremushymusicmuskymussymustymuzakmuzzymyallmycolmyrrhmythsnabobnachonacrenadirnaevinaiadnairanaivenakednakernakfanamednancenancynannynappenappynaresnarisnarkynasalnastynatalnatchnatesnattynavalnavarnavelnavignavvynawabneathneedynegronegusneighnellyneperneralnerdynervenervynettyneumenevernevusnewelnewsynexusngweenichenidusnieceniffyniftynigganightnihilnimbinimbyninjaninnyninonninthnippyniseinisusniternitidnitronittynivalnobbynoblenodalnoddynodusnohownoisenoisynomadnoncenonetnookynoosenorianorthnotchnotumnovaenovelnowaynubbynudgenumennumisnursenuttynyalanylonnymphoakumoasesoasisoathsobeahobeliobeseobjetobolioccasoccuroceanocherockerocreaoctadoctaloctanoctetoculiodeonodeumodiumoffalofferoftenoghamogiveoglerohmicokapioldieoleicoleinoleumoliveologyomasaomberomegaoniononsetonticoomphootidopahsoperaopineopiumopticorangorateorbitorderoreadorganorielorlopornisorrisosierosmicotherottarotteroughtounceoupheouseloutdooutgooutreouttaouzelovaryovateovertovineovoidovoloovuleowletownedowneroxbowoxideoximeozonepacerpaceypachapaddypadrepaeanpaeonpaganpagedpagerpaintpaisapaleopalmypalsypampapandapanelpangapanicpannepansypantopapalpaperpappyparchparerparespareuparkaparkyparolparryparsepartyparvepashapashmpassepastapastepastypatchpathspatinpatiopatsypattypausepavanpavedpavidpavispayedpayeepayerpeacepeachpeakypearlpeartpeatypecanpedalpeevepekanpekoepenalpencepenispennapennepennipennypeonypeppyperchperduperilperkyperrypersepeskypestopestypetalpeterpetitpettypeweepewitphagephasepheonphialphishphloxphonephonyphotophylaphylepianopickypicotpiculpiecepietapietypiggypikerpilafpilchpileipilotpinchpineypinkopinnapinnypinonpintapintopinuppiouspiperpipitpiquepirogpistepitchpithspithypitonpittapivotpixelpixiepizzaplaceplageplaidplainplaitplaneplankplantplashplasmplateplatyplayaplazapleadpleaspleatplebeplenaplicaploceplonkpluckplumbplumeplumpplumyplunkplushpoachpockypoddypoesypogeypoggepoilupointpoisepokerpokeypolarpoliopolispolitpolkapolyppolyspommyponceponcypoochpoohspookapoppapoppypopupporchporgyporkypornoposedposerpositpossepottopottypouchpoultpoundpoutypowerpranaprangprankpraseprateprawnpreenpresapressprexypriceprickprideprierprimeprimoprimpprinkprintprionpriorprismprivyprizeprobeproemprolepromoprongproofproprproseprosyproudproveprowlproxyprudeprunepsalmpseudpshawpsoaspsychpubespubicpubispuckapudgypuffypukkapulpypulsepunchpungypupaepupalpupilpuppypureepurgepursepursypushypussyputtoputtypygmypylonpyoidpyxiepzazzqiblaqophsquackquaffquailquakequakyqualequalmquantquarkquartquashquasiquassqueanqueenqueerquellquernqueryquestqueuequickquietquiffquillquiltquinequintquipuquirequirkquirtquitequoinquoitquotaquoterabbirabidracerraconradarradiiradioradixradonraggarainyraiserajahrajesrallyramieranceranchrandyraneerangerangyraperrapidraspyratalratanratedratelraterratheratiorattyravelravenravinrayonrazeerazorreachreactreadyrealmreatareaverebecrebelrebidrecapreccereconrectirectorecurrecutredanredyereedyreekyreestreevereferrefixrefryregalregexrehabreifyreignreiverelaxrelayrelicremexremitremixrenalrenewreninreorgrepelreproresatresinresowretchretrorevelrevetrevuerheumrhinorhombrhumbrhymeriantriataricerriderridgeridgyriflerightrigidrigorrillerinseripenrisenriserrishiriskyritzyrivalriverrivetriyalroachroastrobinroblerobotrockyrodeorogerrogueroilyromanromeoronderondorookyroomyrooseroostroperroquerosinrotorrougeroughroundrouseroustrouteroverrowanrowdyrowelrowerroyalrubelrublerucheruddyrugbyrulerrumalrumbarummyrumorrunicrunnyruntyrupeeruralrushyrustyruthsruttysabersabinsablesabotsabrasacrasadessadhusafessaggysahibsaigasaintsaithsaladsalepsallysalmisalolsalonsalpasalsasaltysalvesalvosambasambosameysandysapidsaporsappysaransargesarkysarossasinsassysataysatemsatinsatyrsaucesaucysaunasaurysautesavedsaversavorsavoysavvyscaldscalescalpscalyscampscantscapescarescarfscarpscaryscendscenescentschmoschwascionscoffscoldsconescoopscootscopescorescornscourscoutscowlscragscramscrapscreescrewscrimscripscrodscrogscrubscrumscubascudoscuffscullsculpscurfscutascuteseamysebumseccosedansedgesedgysedumseedysegnosegueseineseiseseismseizeselahsemensennasenorsensesentesepalsepiasepoyseptaseraisergeserifserinserowserumserveservosetaesetupsevenseversewansewershackshadeshadyshaftshahsshakeshakoshakyshaleshallshaltshameshankshapeshardsharesharksharpshaveshawlshawmsheafshearsheensheepsheersheetshelfshellshendshewnshiftshillshineshinyshireshirkshirrshirtshivashoalshoatshockshoneshookshoolshootshoreshortshoteshoutshoveshownshowyshredshrewshrubshrugshuckshuntshushshyersibylsickosidlesiegesievesighssightsigilsigmasilkysillysiltysilvasimarsimbasincesinewsingesinussirensisalsissysitarsixthsixtysizarsizerskaldskateskeanskeetskeinskelpskierskiffskillskimpskinkskintskirlskirrskirtskiteskiveskoalskoshskulkskullskunkslackslainslakeslangslantslashslateslatyslavesleeksleepsleetsleptsliceslickslideslimeslimyslingslinksloopslopeslopssloshslothsluffslumpslungslunkslurpslushslypesmacksmallsmaltsmarmsmartsmashsmazesmearsmellsmeltsmilesmirksmitesmithsmocksmokesmokosmokysmoltsmotesmurfsnacksnafusnailsnakesnakysnaresnarfsnarksnarlsnathsneaksnecksneersnicksnidesniffsnipesnipssnoodsnooksnoopsnootsnoresnortsnoutsnowysnuffsoapysoavesobersoclesofarsoftasoftysoggysolansolarsoldosolidsolonsolussolvesonarsondesonicsonnysoothsootysoporsoppysorgosorrysortasorussoughsoundsoupysousesouthsowerspacespadespahispakespallspangspanksparesparkspasmspatespawnspeakspearspeckspecsspeedspellspendspentspeosspermspicaspicespicyspielspiffspikespikyspilespillspinespinyspirespiryspitespitzsplatsplaysplitspoilspokespoofspookspoolspoonspoorsporesportspoutspragspratsprayspreesprigspritsprogspruespumespumyspunkspurnspurtsputasquabsquadsquatsquawsquibsquidsrutistaccstackstaffstagestagystaidstainstairstakestalestalkstallstampstandstanestangstankstaphstarestarkstartstashstatestavestdiosteadsteakstealsteamsteedsteelsteepsteersteinstelastelestenostentsteresternstichstickstiffstilestillstiltstingstinkstintstipestirkstoatstockstoicstokestolestomastompstonestonystoodstookstoolstoopstopestorestorkstormstorystossstoupstoutstovestrapstrawstraystrepstrewstriastripstropstrowstroystrumstrutstuckstudystuffstullstumpstungstunkstuntstupastupestylestylisuavesucresudorsudsysuedesuetysugarsuintsuitesulcisulfasulkysullysumacsummasunnysunupsupersupplsuprasurahsuralsurersurgesurgysurlysurrasushisutraswageswainswaleswamiswampswankswardswarmswartswashswathswearsweatswedesweepsweetswellsweptswiftswillswineswingswinkswipeswirlswishswizzswoonswoopswordsworeswornswungsyceesylphsynodsynopsyrupsysoptabbytabestablatabletabootabortacettachetacittackytaffytafiataigatainttakentakertakintalkytallytalontaluktalustamedtamertamistammytangotangytankatansytantotapastapertapirtapistardytargetarottarrytarsitartytasertassetastetastytatertattytaunttaupetawnytaxedtaxertaxontayratazzateachtearyteasetechstechyteddyteenytelegtelextelictellytempotempttenchtenettengeteniatennetennotenontenortensetenthtepeetepidterceterraterryterseteslatestatestytethstetrathanethankthebethecatheftthegntheirthemetheoltherethermthesethetathewythickthiefthighthillthinethingthinkthiolthirdtholethongthornthorpthosethreethrewthrobthroethrowthrumthujathumbthumpthunkthuyathymetiaratibiaticaltidaltigertighttigontildetilertimertimidtincttineatingetinnytipsytiredtitantitchtithetitletittytizzytoadytoasttodaytoddytoiletokaytokentolantolartollytolyltonaltonertongatonictonnetonustoothtopaztopeetopictopogtoquetorchtoriitorsetorsktorsotortetorustotaltotemtouchtoughtoweltowertoxictoxintracetracktracttradetrailtraintraittramptranstrashtrasstravetrawltreadtreastreattreentrendtresstrewstriadtrialtribetricetricktriedtriertriketrilltrinetripetritetroattrolltromptronatrooptropetrothtrouttrovetrucetrucktrulltrulytrumptrunktrusstrusttruthtrymatrysttubaltubbytubertuftytuliptulletumidtummytumortunertunictunnytupletuqueturboturfyturpstushytutortuttituttytwaintwangtweaktweedtweentweettwerktwerptwicetwilltwinetwinktwirltwisttwixttyingtypaludderuhlanukaseulcerulemaulnaeulnarultraumbelumberumbraumiakunaptunaryunbidunboxuncapuncleuncutundueunfedunfitunifyunionuniteunityunjamunlayunlitunmetunpegunpenunpinunrigunsayunsetuntilunwedunwonupenduppedupperupseturbanuredourialurineusageusherusualusurpusuryuteriutileutteruvulavagalvaguevagusvaletvalidvalorvalsevaluevalvevampyvandavapidvaporvariavarixvarusvarvevastyvaticvaultvauntvedicveeryveganvegesveinyvelarvelumvenaevenalvengeveninvenomvenuevergeversaverseversoverstvertuvervevestavetchviandvibesvicarvicedvideoviewyvigilvigorvillavillivinicvinylviolaviperviralvireovirgavirtuvirusvisitvisorvistavitaevitalvittavividvixenvocabvocalvodkavoguevoicevoilavoilevolarvolvavomervomitvotervouchvougevowelvulvavyingwackewackowackywaderwadgewaferwagedwagerwagonwahoowaistwaivewakenwaldowallywaltzwannawarezwartywashywastewatchwaterwaverwazoowealdwearyweavewebbywedgeweedyweenyweepyweighweirdwellywelshwenchwershwhackwhalewharfwhealwheatwheelwheenwhelkwhelmwhelpwherewhichwhiffwhilewhinewhinywhiptwhirlwhishwhiskwhistwhitewhitywholewhompwhoopwhorewhorlwhosewhosowhslewidenwidowwidthwieldwightwildswillywimpywincewinchwindywinzewiperwiredwirerwirrawispywitchwithewithywittywizenwoaldwodgewomanwomenwonkywoodswoodywooerwoopswoozywordyworksworldwormyworryworseworstworthwouldwoundwovenwrackwrapswrathwreakwreckwrestwringwristwritewrongwrotewrothwrungwryerwurstwussyxcviixebecxeniaxenonxericxeroxxtermxviiixxiiixxviixxxiixxxivxxxixxxxvixylemxylolyachtyahooyakkayapokyaponyappyyeahsyearnyeastyentayieldyikesyobboyodelyodleyogicyokelyonksyoungyouthyuccayuckyyukkyyulanyummyzairezamiazappyzayinzazenzebeczebrazestyzibetzilchzingyzippyzlotyzonalzooidzorchzoril";
+/* ===========================================================================
+   ZTTZ DAILY GAMES
+   Same Supabase project the workouts page uses. The publishable key is meant
+   to be public; row level security is what actually protects the data.
+   =========================================================================== */
+const SUPABASE_URL      = 'https://hdhcecefwmcdnizojdux.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_jvNoe6KqkidzeyFQTcANfw_yGOtg78M';
+
+/* ---- HOUSE RULES -----------------------------------------------------------
+   A game only scores when BOTH of you logged it that day. Better score takes
+   1 point, a tie splits it. Whoever has more game points that day wins the day.
+   Everything resets on the 1st of the month.
+   Change these two numbers and the whole scoreboard follows.
+----------------------------------------------------------------------------*/
+const WIN_POINTS = 1;
+const TIE_POINTS = 0.5;
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $  = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- dates, always local so "today" means their today ---------- */
+const iso = d => {
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+};
+const TODAY = iso(new Date());
+const MONTH_START = TODAY.slice(0,7)+'-01';
+const prettyDate = s => {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString(undefined,
+    {weekday:'short', month:'short', day:'numeric'});
+};
+
+/* ---------- state ---------- */
+let user=null, me=null, players=[], games=[], scores=[];
+let openGame = null;   // null = the picker, otherwise a game slug
+let pasteFlash = '';
+
+/* =====================  AUTH  =====================
+   Two modes in one card: sign in, or make a new account.
+   A brand new account has no row on the board yet, so it lands on the
+   "pick your name" panel and adds itself. No dashboard trip needed. */
+let mode = 'in';   // 'in' | 'up'
+
+$('segIn').addEventListener('click', () => setMode('in'));
+$('segUp').addEventListener('click', () => setMode('up'));
+$('goBtn').addEventListener('click', submitAuth);
+$('pw').addEventListener('keydown', e => { if(e.key==='Enter') submitAuth(); });
+$('claimBtn').addEventListener('click', claimSpot);
+$('claimNm').addEventListener('keydown', e => { if(e.key==='Enter') claimSpot(); });
+
+function setMode(m){
+  mode = m;
+  $('segIn').classList.toggle('on', m==='in');
+  $('segUp').classList.toggle('on', m==='up');
+  $('nameFld').classList.toggle('hide', m!=='up');
+  $('goBtn').textContent = m==='in' ? 'Sign in' : 'Create account';
+  $('authHint').textContent = m==='in'
+    ? 'Same login as your workouts page.'
+    : 'Make a login for whoever is missing one.';
+  $('pw').setAttribute('autocomplete', m==='in' ? 'current-password' : 'new-password');
+  $('authMsg').textContent = '';
+}
+
+async function submitAuth(){
+  const m = $('authMsg');
+  const email = $('em').value.trim(), pw = $('pw').value;
+  if(!email || !pw){ m.className='msg err'; m.textContent='Email and password, please.'; return; }
+  if(mode==='up' && pw.length < 6){
+    m.className='msg err'; m.textContent='Password needs at least 6 characters.'; return; }
+
+  m.className='msg'; m.textContent = mode==='in' ? 'Signing in...' : 'Creating it...';
+  $('goBtn').disabled = true;
+
+  if(mode==='in'){
+    const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+    $('goBtn').disabled = false;
+    if(error){ m.className='msg err'; m.textContent = error.message; }
+    else m.textContent = '';
+    return;
+  }
+
+  // creating an account
+  pendingName = $('nm').value.trim();
+  const { data, error } = await sb.auth.signUp({ email, password: pw });
+  $('goBtn').disabled = false;
+
+  if(error){
+    m.className='msg err';
+    m.textContent = /signup|not allowed|disabled/i.test(error.message)
+      ? 'New sign ups are switched off for this project. Turn on Authentication > Sign Ups in Supabase, or add the account under Authentication > Users.'
+      : error.message;
+    return;
+  }
+  if(!data.session){
+    m.className='msg ok';
+    m.textContent = 'Account made. Confirm it from the email Supabase just sent, then sign in.';
+    setMode('in');
+    return;
+  }
+  m.textContent = '';   // signed straight in; start() takes it from here
+}
+
+let pendingName = '';
+
+async function claimSpot(){
+  const m = $('claimMsg');
+  const name = $('claimNm').value.trim();
+  if(!name){ m.className='msg err'; m.textContent='Pick a name first.'; return; }
+  m.className='msg'; m.textContent='Adding you...';
+  $('claimBtn').disabled = true;
+
+  // second player gets the other colour so the two of you never clash
+  const taken = players.map(p => p.color);
+  const color = taken.includes('#C24C77') ? '#7FC79F' : '#C24C77';
+
+  const { error } = await sb.from('game_players')
+    .insert({ user_id: user.id, name, color });
+  $('claimBtn').disabled = false;
+  if(error){ m.className='msg err'; m.textContent = error.message; return; }
+  m.textContent = '';
+  $('claim').classList.add('hide');
+  await start();
+}
+
+$('out').addEventListener('click', async e => {
+  e.preventDefault(); await sb.auth.signOut(); location.reload();
+});
+
+sb.auth.onAuthStateChange((_e, session) => {
+  const had = !!user;
+  user = session?.user || null;
+  if(user && !had) start();
+  if(!user && had) location.reload();
+  gate();
+});
+
+function gate(){
+  $('signin').classList.toggle('hide', !!user);
+  if(!user){ $('claim').classList.add('hide'); $('app').classList.add('hide'); }
+}
+
+(async () => {
+  $('todayLabel').textContent = prettyDate(TODAY).toLowerCase();
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user || null;
+  gate();
+  if(user) start();
+})();
+
+/* =====================  DATA  ===================== */
+async function start(){
+  const [pRes, gRes] = await Promise.all([
+    sb.from('game_players').select('*'),
+    sb.from('game_catalog').select('*').eq('active', true).order('sort_order')
+  ]);
+
+  if(pRes.error || gRes.error){
+    $('app').classList.remove('hide');
+    $('app').innerHTML = '<div class="card"><div class="empty">'+
+      esc((pRes.error||gRes.error).message)+
+      '<div class="hand" style="margin-top:8px">the SQL may not have been run yet</div></div></div>';
+    return;
+  }
+  players = pRes.data || [];
+  games   = gRes.data || [];
+  me      = players.find(p => p.user_id === user.id) || null;
+
+  if(!me){
+    if(players.length >= 2){
+      $('app').classList.remove('hide');
+      $('app').innerHTML = '<div class="card"><div class="empty">'+
+        'The board already has two players.'+
+        '<div class="hand" style="margin-top:8px">sign in as one of them</div></div></div>';
+      return;
+    }
+    $('claimNm').value = pendingName || '';
+    $('claim').classList.remove('hide');
+    $('app').classList.add('hide');
+    return;
+  }
+  $('claim').classList.add('hide');
+  $('app').classList.remove('hide');
+  await loadScores();
+  renderAll();
+}
+
+async function loadScores(){
+  const { data, error } = await sb.from('game_scores').select('*')
+    .gte('played_on', MONTH_START).order('played_on', {ascending:false});
+  if(!error) scores = data || [];
+}
+
+const other = () => players.find(p => p.id !== me.id) || null;
+const scoreOf = (pid, slug, day) =>
+  scores.find(s => s.player_id===pid && s.game_slug===slug && s.played_on===day) || null;
+
+/* =====================  SCORING  =====================
+   One place decides who is winning. Everything on the page reads from here. */
+function pointsForDay(day){
+  const out = { perGame:{}, points:{} };
+  players.forEach(p => out.points[p.id] = 0);
+
+  games.forEach(g => {
+    const rows = players
+      .map(p => ({ pid:p.id, s:scoreOf(p.id, g.slug, day) }))
+      .filter(r => r.s);
+
+    // a game only counts when both of them played it
+    if(rows.length < 2){
+      out.perGame[g.slug] = { contested:false, winners:[], rows };
+      return;
+    }
+    const best = g.direction === 'high'
+      ? Math.max(...rows.map(r => Number(r.s.value)))
+      : Math.min(...rows.map(r => Number(r.s.value)));
+    const winners = rows.filter(r => Number(r.s.value) === best).map(r => r.pid);
+    const share = winners.length > 1 ? TIE_POINTS : WIN_POINTS;
+    winners.forEach(pid => out.points[pid] += share);
+    out.perGame[g.slug] = { contested:true, winners, rows };
+  });
+  return out;
+}
+
+function daysWithPlay(){
+  return [...new Set(scores.map(s => s.played_on))].sort().reverse();
+}
+
+function season(){
+  const tally = {};
+  players.forEach(p => tally[p.id] = { points:0, days:0, games:0 });
+  daysWithPlay().forEach(day => {
+    const d = pointsForDay(day);
+    players.forEach(p => {
+      tally[p.id].points += d.points[p.id];
+      // an outright win only; a tie is not a win
+      tally[p.id].games  += Object.values(d.perGame)
+        .filter(g => g.contested && g.winners.length === 1 && g.winners[0] === p.id).length;
+    });
+    const vals = players.map(p => d.points[p.id]);
+    const top = Math.max(...vals);
+    if(top > 0){
+      const champs = players.filter(p => d.points[p.id] === top);
+      if(champs.length === 1) tally[champs[0].id].days += 1;
+    }
+  });
+  return tally;
+}
+
+function headToHead(slug){
+  const rec = {}; players.forEach(p => rec[p.id] = 0);
+  let ties = 0;
+  daysWithPlay().forEach(day => {
+    const g = pointsForDay(day).perGame[slug];
+    if(!g || !g.contested) return;
+    if(g.winners.length > 1) ties++;
+    else rec[g.winners[0]] += 1;
+  });
+  return { rec, ties };
+}
+
+/* =====================  RENDER  ===================== */
+function renderAll(){
+  renderStrip(); renderToday(); renderZWord(); renderStandings(); renderHistory();
+}
+
+function renderStrip(){
+  const t = season();
+  const mine = t[me.id], theirs = other() ? t[other().id] : null;
+  const lead = theirs ? (mine.points > theirs.points ? 'me'
+              : theirs.points > mine.points ? 'them' : null) : null;
+  const monthName = new Date().toLocaleDateString(undefined,{month:'long'});
+
+  const col = (p, tal, isLead) =>
+    '<div class="side'+(isLead?' lead':'')+'">'+
+      (isLead ? '<div class="crown">&#128081;</div>' : '')+
+      '<div class="av" style="background:'+esc(p.color)+'">'+esc(p.name[0])+'</div>'+
+      (p.name.length > 1 ? '<div class="nm">'+esc(p.name)+'</div>' : '')+
+      '<div class="pts num">'+fmtPts(tal.points)+'</div>'+
+      '<div class="sub num">'+tal.days+' day'+(tal.days===1?'':'s')+' won</div>'+
+    '</div>';
+
+  $('scoreStrip').innerHTML =
+    '<div class="versus">'+
+      col(me, mine, lead==='me')+
+      '<div class="vs">vs</div>'+
+      (other() ? col(other(), theirs, lead==='them')
+               : '<div class="side"><div class="sub">waiting for the<br>second player</div></div>')+
+    '</div>'+
+    '<div class="seasonrow">'+esc(monthName)+' season</div>';
+}
+const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+
+/* ---- display helpers per game kind ---- */
+function showVal(g, s){
+  if(!s) return null;
+  if(s.display) return s.display;
+  const v = Number(s.value);
+  if(g.input_kind === 'guesses') return s.failed ? 'X/6' : v+'/6';
+  if(g.input_kind === 'seconds') return mmss(v);
+  return v.toLocaleString()+(g.unit && g.unit!=='guesses' && g.unit!=='time' ? ' '+g.unit : '');
+}
+const mmss = n => Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0');
+
+function renderToday(){
+  openGame ? renderOneGame(openGame) : renderPicker();
+}
+
+/* ---- the picker: one tile per game, today's state at a glance ---- */
+function renderPicker(){
+  const day = pointsForDay(TODAY);
+  const them = other();
+
+  const tiles = games.map(g => {
+    const mineS  = scoreOf(me.id, g.slug, TODAY);
+    const theirS = them ? scoreOf(them.id, g.slug, TODAY) : null;
+    const res    = day.perGame[g.slug] || { contested:false, winners:[] };
+
+    let cls = '', flag = 'not played yet', val = '&mdash;';
+    if(res.contested){
+      const tie  = res.winners.length > 1;
+      const iWon = res.winners.includes(me.id);
+      cls  = tie ? 'tied' : iWon ? 'won' : 'lost';
+      flag = tie ? 'tie' : iWon ? 'you won' : esc(them.name) + ' won';
+      val  = esc(showVal(g, mineS)) + ' <small>v ' + esc(showVal(g, theirS)) + '</small>';
+    } else if(mineS){
+      flag = 'waiting on ' + esc(them ? them.name : 'them');
+      val  = esc(showVal(g, mineS));
+    } else if(theirS){
+      cls  = 'turn'; flag = 'your turn';
+      val  = '<small>' + esc(them.name) + ' got ' + esc(showVal(g, theirS)) + '</small>';
+    }
+
+    return '<button class="gtile '+cls+(g.builtin?' zword':'')+'" type="button" data-open="'+esc(g.slug)+'">'+
+      '<span class="tn">'+esc(g.name)+'</span>'+
+      '<span class="ts">'+esc(g.builtin ? 'play it here' : g.direction==='high' ? 'high wins' : 'low wins')+'</span>'+
+      '<span class="tv">'+val+'</span>'+
+      '<span class="flag">'+flag+'</span>'+
+    '</button>';
+  }).join('');
+
+  $('todayWrap').innerHTML =
+    '<div class="lbl">Today &middot; pick one</div>'+
+    '<div class="gtiles">'+tiles+'</div>'+
+    '<div class="card paste">'+
+      '<textarea id="pasteBox" placeholder="or paste any result here and I will work out which game it is"></textarea>'+
+      '<div class="hint" id="pasteHint"'+(pasteFlash?' style="color:var(--green)"':'')+'>'+
+        (pasteFlash || 'Works with the share text from Wordle, Krillion and the Mini.')+'</div>'+
+    '</div>';
+
+  $('todayWrap').querySelectorAll('[data-open]').forEach(b =>
+    b.addEventListener('click', () => { openGame = b.dataset.open; renderAll(); window.scrollTo(0,0); }));
+  $('pasteBox').addEventListener('input', onPaste);
+  $('zwordWrap').innerHTML = '';
+  $('standWrap').classList.remove('hide');
+  $('histWrap').classList.remove('hide');
+}
+
+/* ---- one game, opened from the picker ---- */
+function renderOneGame(slug){
+  const g = games.find(x => x.slug === slug);
+  if(!g){ openGame = null; return renderPicker(); }
+
+  const day    = pointsForDay(TODAY);
+  const them   = other();
+  const mineS  = scoreOf(me.id, g.slug, TODAY);
+  const theirS = them ? scoreOf(them.id, g.slug, TODAY) : null;
+  const res    = day.perGame[g.slug] || { contested:false, winners:[] };
+  const iWon   = res.contested && res.winners.includes(me.id);
+  const theyWon= res.contested && them && res.winners.includes(them.id);
+
+  let verdict = '<span class="verdict">waiting on both of you</span>';
+  if(res.contested){
+    if(res.winners.length > 1) verdict = '<span class="verdict t">dead tie, half a point each</span>';
+    else if(iWon)  verdict = '<span class="verdict w">you took this one</span>';
+    else           verdict = '<span class="verdict l">'+esc(them.name)+' took this one</span>';
+  } else if(mineS && !theirS) verdict = '<span class="verdict">logged, waiting on '+esc(them?them.name:'them')+'</span>';
+  else if(!mineS && theirS)   verdict = '<span class="verdict">'+esc(them.name)+' played. your turn.</span>';
+
+  const slot = (p, sc, won) =>
+    '<div class="slot'+(won?' win':'')+'">'+
+      '<div class="who">'+esc(p ? p.name : '?')+'</div>'+
+      (sc ? '<div class="val">'+esc(showVal(g,sc))+'</div>'
+          : '<div class="val none">not yet</div>')+
+    '</div>';
+
+  const { rec, ties } = headToHead(g.slug);
+
+  $('todayWrap').innerHTML =
+    '<button class="back" id="backBtn" type="button">&larr; all games</button>'+
+    '<div class="card"><div class="g" data-g="'+esc(g.slug)+'">'+
+      '<div class="ghead">'+
+        '<h2>'+esc(g.name)+'</h2>'+
+        '<span class="u">'+esc(g.direction==='high'?'high wins':'low wins')+'</span>'+
+        '<span class="sp"></span>'+
+        (g.url ? '<a class="play" href="'+esc(g.url)+'" target="_blank" rel="noopener">Play</a>' : '')+
+      '</div>'+
+      '<div class="duel">'+ slot(me, mineS, iWon) + '<div class="mid">vs</div>' + slot(them, theirS, theyWon) +'</div>'+
+      verdict +
+      (g.builtin ? '' : '<div class="entry">'+entryFor(g, mineS)+'</div>')+
+    '</div></div>'+
+    (them ? '<div class="card"><table class="tbl">'+
+      '<tr><th>'+esc(g.name)+' this month</th><th>'+esc(me.name)+'</th><th>'+esc(them.name)+'</th><th>Tie</th></tr>'+
+      '<tr><td>games won</td><td class="num">'+rec[me.id]+'</td>'+
+        '<td class="num">'+rec[them.id]+'</td><td class="num">'+ties+'</td></tr>'+
+    '</table></div>' : '');
+
+  $('backBtn').addEventListener('click', () => { openGame = null; renderAll(); window.scrollTo(0,0); });
+  if(!g.builtin) wireEntries();
+
+  // the board only exists while its own game is open
+  $('standWrap').classList.add('hide');
+  $('histWrap').classList.add('hide');
+  if(!g.builtin) $('zwordWrap').innerHTML = '';
+}
+
+function entryFor(g, s){
+  if(g.input_kind === 'guesses'){
+    const cur = s ? (s.failed ? 'X' : String(Number(s.value))) : null;
+    const pips = [1,2,3,4,5,6].map(n =>
+      '<button class="pip'+(cur===String(n)?' on':'')+'" data-v="'+n+'">'+n+'</button>').join('')+
+      '<button class="pip x'+(cur==='X'?' on':'')+'" data-v="X">X</button>';
+    return '<div class="pips">'+pips+'</div>';
+  }
+  if(g.input_kind === 'seconds'){
+    return '<div class="inline">'+
+      '<input type="text" inputmode="numeric" placeholder="1:12" data-time value="'+
+        (s ? esc(mmss(Number(s.value))) : '')+'">'+
+      '<button class="save" data-save>Save</button>'+
+      (s ? ' <button class="clr" data-clear>clear</button>' : '')+'</div>';
+  }
+  return '<div class="inline">'+
+    '<input type="number" inputmode="numeric" step="1" min="0" placeholder="meters" data-num value="'+
+      (s ? Number(s.value) : '')+'">'+
+    '<button class="save" data-save>Save</button>'+
+    (s ? ' <button class="clr" data-clear>clear</button>' : '')+'</div>';
+}
+
+function wireEntries(){
+  $('todayWrap').querySelectorAll('.g').forEach(row => {
+    const slug = row.dataset.g;
+    const g = games.find(x => x.slug === slug);
+    row.querySelectorAll('.pip').forEach(b =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.v;
+        saveScore(g, v==='X' ? Number(g.fail_value||7) : Number(v), v==='X'?'X/6':v+'/6', v==='X');
+      }));
+    const save = row.querySelector('[data-save]');
+    if(save) save.addEventListener('click', () => {
+      const t = row.querySelector('[data-time]'), n = row.querySelector('[data-num]');
+      if(t){
+        const secs = parseTime(t.value);
+        if(secs === null){ t.focus(); return; }
+        saveScore(g, secs, mmss(secs), false);
+      } else {
+        const v = parseFloat(n.value);
+        if(isNaN(v) || v < 0){ n.focus(); return; }
+        saveScore(g, v, Math.round(v).toLocaleString()+' m', false);
+      }
+    });
+    const clr = row.querySelector('[data-clear]');
+    if(clr) clr.addEventListener('click', () => clearScore(g));
+  });
+}
+
+function parseTime(str){
+  const s = String(str).trim();
+  if(!s) return null;
+  let m = s.match(/^(\d{1,2}):(\d{1,2})$/);
+  if(m){ const sec = +m[1]*60 + +m[2]; return (+m[2] < 60 && sec > 0 && sec <= 5999) ? sec : null; }
+  m = s.match(/^\d{1,4}$/);
+  if(m){ const sec = +s; return sec > 0 && sec <= 5999 ? sec : null; }
+  return null;
+}
+
+async function saveScore(g, value, display, failed){
+  const { error } = await sb.from('game_scores').upsert({
+    player_id: me.id, game_slug: g.slug, played_on: TODAY,
+    value, display, failed: !!failed
+  }, { onConflict: 'player_id,game_slug,played_on' });
+  if(error){ alert(error.message); return; }
+  await loadScores(); renderAll();
+}
+
+async function clearScore(g){
+  const { error } = await sb.from('game_scores').delete()
+    .eq('player_id', me.id).eq('game_slug', g.slug).eq('played_on', TODAY);
+  if(error){ alert(error.message); return; }
+  await loadScores(); renderAll();
+}
+
+/* =====================  PASTE A RESULT  ===================== */
+function parseShare(text){
+  const t = String(text || '');
+  if(!t.trim()) return null;
+
+  // Wordle: "Wordle 1,290 4/6"
+  let m = t.match(/wordle[^\n]*?\b([1-6X])\s*\/\s*6/i);
+  if(m){
+    const g = m[1].toUpperCase();
+    return g === 'X'
+      ? { slug:'wordle', value:7, display:'X/6', failed:true }
+      : { slug:'wordle', value:+g, display:g+'/6', failed:false };
+  }
+
+  // Mini crossword: "...Mini Crossword in 1:12"
+  m = t.match(/mini[^\n]*?\b(\d{1,2}):(\d{2})\b/i);
+  if(m && +m[2] < 60){
+    const s = +m[1]*60 + +m[2];
+    return { slug:'mini', value:s, display:mmss(s), failed:false };
+  }
+
+  // Krillion: depth in meters
+  if(/krillion/i.test(t)){
+    let d = t.match(/([\d][\d,\.]*)\s*(?:m\b|meters?\b)/i);
+    if(!d){
+      const nums = (t.match(/[\d][\d,]{2,}/g) || [])
+        .map(x => parseFloat(x.replace(/,/g,''))).filter(n => !isNaN(n));
+      if(nums.length) d = [null, String(Math.max(...nums))];
+    }
+    if(d){
+      const v = parseFloat(String(d[1]).replace(/,/g,''));
+      if(!isNaN(v) && v >= 0 && v <= 100000)
+        return { slug:'krillion', value:v, display:Math.round(v).toLocaleString()+' m', failed:false };
+    }
+  }
+
+  // bare "4/6" with nothing else to go on
+  m = t.trim().match(/^([1-6X])\s*\/\s*6$/i);
+  if(m){
+    const g = m[1].toUpperCase();
+    return g === 'X'
+      ? { slug:'wordle', value:7, display:'X/6', failed:true }
+      : { slug:'wordle', value:+g, display:g+'/6', failed:false };
+  }
+  return null;
+}
+
+async function onPaste(){
+  const box = $('pasteBox'), hint = $('pasteHint');
+  const r = parseShare(box.value);
+  if(!r){
+    if(box.value.trim().length > 3){
+      hint.textContent = 'Cannot tell which game that is. Use the buttons above.';
+      hint.style.color = 'var(--soft)';
+    } else {
+      hint.textContent = 'Works with the share text from Wordle, Krillion and the Mini.';
+      hint.style.color = '';
+    }
+    return;
+  }
+  const g = games.find(x => x.slug === r.slug);
+  if(!g) return;
+  box.value = '';
+  pasteFlash = 'Saved '+esc(g.name)+': '+esc(r.display);
+  await saveScore(g, r.value, r.display, r.failed);   // re-renders the page
+  setTimeout(() => { pasteFlash = ''; const h = $('pasteHint');
+    if(h){ h.textContent = 'Works with the share text from Wordle, Krillion and the Mini.';
+           h.style.color = ''; } }, 3000);
+}
+
+/* =====================  STANDINGS  ===================== */
+function renderStandings(){
+  const them = other();
+  if(!them){ $('standWrap').innerHTML = ''; return; }
+  const t = season();
+
+  const rows = games.map(g => {
+    const { rec, ties } = headToHead(g.slug);
+    return '<tr><td>'+esc(g.name)+'</td>'+
+      '<td class="num">'+rec[me.id]+'</td>'+
+      '<td class="num">'+rec[them.id]+'</td>'+
+      '<td class="num">'+ties+'</td></tr>';
+  }).join('');
+
+  $('standWrap').innerHTML =
+    '<div class="lbl">This month, game by game</div>'+
+    '<div class="card"><table class="tbl">'+
+      '<tr><th>Game</th><th>'+esc(me.name)+'</th><th>'+esc(them.name)+'</th><th>Tie</th></tr>'+
+      rows+
+      '<tr><td><b>Points</b></td><td class="num"><b>'+fmtPts(t[me.id].points)+'</b></td>'+
+        '<td class="num"><b>'+fmtPts(t[them.id].points)+'</b></td><td></td></tr>'+
+    '</table></div>';
+}
+
+/* keep game names readable in a chip without colliding with a player's name */
+const shortName = n => n.replace(/\s*Crossword$/i,'');
+
+/* =====================  HISTORY  ===================== */
+function renderHistory(){
+  const days = daysWithPlay().filter(d => d !== TODAY).slice(0,14);
+  if(!days.length){
+    $('histWrap').innerHTML = '<div class="lbl">Earlier this month</div>'+
+      '<div class="card"><div class="empty">Nothing yet.'+
+      '<div class="hand" style="margin-top:6px">this is day one</div></div></div>';
+    return;
+  }
+  const body = days.map(day => {
+    const d = pointsForDay(day);
+    const chips = games.map(g => {
+      const res = d.perGame[g.slug];
+      if(!res || !res.rows.length) return '';
+      const won = res.contested && res.winners.includes(me.id) && res.winners.length===1;
+      return '<span class="chip'+(won?' t':'')+'">'+esc(shortName(g.name))+'</span>';
+    }).join('');
+    const vals = players.map(p => d.points[p.id]);
+    const top = Math.max(...vals);
+    const champs = players.filter(p => d.points[p.id] === top && top > 0);
+    const champ = champs.length === 1 ? champs[0].name : (top > 0 ? 'tie' : '—');
+    return '<div class="day"><span class="dt">'+esc(prettyDate(day).replace(/^\w+,?\s/,''))+'</span>'+
+      '<span class="chips">'+chips+'</span>'+
+      '<span class="won">'+esc(champ)+'</span></div>';
+  }).join('');
+  $('histWrap').innerHTML = '<div class="lbl">Earlier this month</div><div class="card">'+body+'</div>';
+}
+/* ===========================================================================
+   Z WORD  -  the built-in daily game
+   Same word for both of you, decided by the date, so it is a fair race.
+   Finishing it writes the score to the board automatically.
+   =========================================================================== */
+const ANSWERS = ANSWERS_RAW.match(/.{5}/g);
+const VALID   = new Set(VALID_RAW.match(/.{5}/g));
+
+/* days since 2026-01-01, in local time */
+function dayNumber(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const start = Date.UTC(2026,0,1);
+  return Math.round((Date.UTC(y,m-1,d) - start) / 86400000);
+}
+const wordFor = dateStr => ANSWERS[((dayNumber(dateStr) % ANSWERS.length) + ANSWERS.length) % ANSWERS.length];
+
+const ZKEY = 'zword:' + TODAY;
+let zw = { guesses: [], cur: '', done: false, won: false };
+
+function zwLoad(){
+  try{
+    const raw = localStorage.getItem(ZKEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && Array.isArray(o.guesses)) zw = Object.assign(zw, o, { cur:'' });
+    }
+  }catch(e){ /* private mode, start fresh */ }
+}
+function zwSave(){
+  try{ localStorage.setItem(ZKEY, JSON.stringify({
+    guesses: zw.guesses, done: zw.done, won: zw.won })); }catch(e){}
+}
+
+/* grade a guess against the answer, handling repeated letters properly */
+function grade(guess, answer){
+  const res = Array(5).fill('miss');
+  const left = {};
+  for(let i=0;i<5;i++){
+    if(guess[i] === answer[i]) res[i] = 'hit';
+    else left[answer[i]] = (left[answer[i]] || 0) + 1;
+  }
+  for(let i=0;i<5;i++){
+    if(res[i] === 'hit') continue;
+    if(left[guess[i]] > 0){ res[i] = 'near'; left[guess[i]]--; }
+  }
+  return res;
+}
+
+const KB = ['qwertyuiop','asdfghjkl','=zxcvbnm<'];
+
+function renderZWord(){
+  const g = games.find(x => x.slug === 'zword');
+  // the board belongs to its own screen now, not the list
+  if(!g || openGame !== 'zword'){ $('zwordWrap').innerHTML = ''; return; }
+  zwLoad();
+  const answer = wordFor(TODAY);
+
+  if(zw.done){
+    const n = zw.won ? zw.guesses.length : 'X';
+    $('zwordWrap').innerHTML =
+      '<div class="card"><div class="zwdone">'+
+      '<div class="big">'+(zw.won ? n+'/6' : 'X/6')+'</div>'+
+      '<div class="sm">'+(zw.won
+        ? 'Logged to the board. Come back tomorrow.'
+        : 'The word was <b>'+esc(answer.toUpperCase())+'</b>. Logged anyway.')+'</div>'+
+      '<div style="margin-top:12px">'+ zwRows(answer, true) +'</div>'+
+      '</div></div>';
+    return;
+  }
+
+  $('zwordWrap').innerHTML =
+    '<div class="lbl" id="zword">today\'s word, the same for both of you</div>'+
+    '<div class="card"><div class="zw">'+
+      '<div class="grid" id="zwGrid"></div>'+
+      '<div class="zwmsg" id="zwMsg"></div>'+
+      '<div class="kb" id="zwKb"></div>'+
+    '</div></div>';
+
+  drawGrid(answer);
+  drawKeyboard(answer);
+}
+
+function zwRows(answer, small){
+  return '<div class="grid" style="transform:scale(.55);transform-origin:top center;margin-bottom:-90px">'+
+    zw.guesses.map(gs => {
+      const r = grade(gs, answer);
+      return '<div class="grow">'+[0,1,2,3,4].map(i =>
+        '<div class="tile '+r[i]+'">'+esc(gs[i])+'</div>').join('')+'</div>';
+    }).join('')+'</div>';
+}
+
+function drawGrid(answer, shakeRow){
+  const rows = [];
+  for(let r=0;r<6;r++){
+    let cells = '';
+    if(r < zw.guesses.length){
+      const gs = zw.guesses[r], gr = grade(gs, answer);
+      cells = [0,1,2,3,4].map(i =>
+        '<div class="tile '+gr[i]+'">'+esc(gs[i])+'</div>').join('');
+    } else if(r === zw.guesses.length){
+      cells = [0,1,2,3,4].map(i =>
+        '<div class="tile'+(zw.cur[i]?' fill pop':'')+'">'+esc(zw.cur[i]||'')+'</div>').join('');
+    } else {
+      cells = '<div class="tile"></div>'.repeat(5);
+    }
+    rows.push('<div class="grow'+(shakeRow===r?' bad':'')+'">'+cells+'</div>');
+  }
+  $('zwGrid').innerHTML = rows.join('');
+}
+
+function drawKeyboard(answer){
+  const best = {};
+  const rank = { miss:0, near:1, hit:2 };
+  zw.guesses.forEach(gs => {
+    const gr = grade(gs, answer);
+    for(let i=0;i<5;i++){
+      const c = gs[i];
+      if(best[c] === undefined || rank[gr[i]] > rank[best[c]]) best[c] = gr[i];
+    }
+  });
+  $('zwKb').innerHTML = KB.map(row =>
+    '<div class="krow">'+[...row].map(c => {
+      if(c === '=') return '<button class="key wide" data-k="enter">Enter</button>';
+      if(c === '<') return '<button class="key wide" data-k="back">Del</button>';
+      return '<button class="key '+(best[c]||'')+'" data-k="'+c+'">'+c+'</button>';
+    }).join('')+'</div>').join('');
+
+  $('zwKb').querySelectorAll('.key').forEach(b =>
+    b.addEventListener('click', () => zwKey(b.dataset.k)));
+}
+
+function zwMsg(txt){
+  const el = $('zwMsg'); if(!el) return;
+  el.textContent = txt;
+  if(txt) setTimeout(() => { if(el.textContent === txt) el.textContent = ''; }, 2200);
+}
+
+function zwKey(k){
+  if(zw.done) return;
+  const answer = wordFor(TODAY);
+
+  if(k === 'back'){ zw.cur = zw.cur.slice(0,-1); drawGrid(answer); return; }
+
+  if(k === 'enter'){
+    if(zw.cur.length < 5){ zwMsg('needs five letters'); drawGrid(answer, zw.guesses.length); return; }
+    if(!VALID.has(zw.cur)){ zwMsg('not in the word list'); drawGrid(answer, zw.guesses.length); return; }
+    zw.guesses.push(zw.cur);
+    const hit = zw.cur === answer;
+    zw.cur = '';
+    if(hit || zw.guesses.length === 6){
+      zw.done = true; zw.won = hit;
+      zwSave();
+      const g = games.find(x => x.slug === 'zword');
+      const n = hit ? zw.guesses.length : 7;
+      saveScore(g, n, hit ? zw.guesses.length+'/6' : 'X/6', !hit);
+      return;
+    }
+    zwSave(); drawGrid(answer); drawKeyboard(answer);
+    return;
+  }
+
+  if(/^[a-z]$/.test(k) && zw.cur.length < 5){
+    zw.cur += k; drawGrid(answer);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if(!user || zw.done) return;
+  if(!$('zwGrid')) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if(tag === 'input' || tag === 'textarea') return;
+  if(e.key === 'Enter') zwKey('enter');
+  else if(e.key === 'Backspace') zwKey('back');
+  else if(/^[a-zA-Z]$/.test(e.key)) zwKey(e.key.toLowerCase());
+});
+/* ===========================================================================
+   THE 100 QUESTIONS
+   Imam Mohamed Majid and Salma Elkadi Abugideiri,
+   "Before You Tie the Knot: A Guide for Couples" (2014).
+
+   The questions and both sets of answers live in Supabase, behind your login.
+   Nothing personal is written into this file, because the page itself is
+   public on GitHub Pages and your answers are not.
+   =========================================================================== */
+
+const DUA = 'May Allah grant us a healthy, loving, kind, and halal union which is best for us in this world and the hereafter :-)';
+
+let questions = [];     // [{id, section, prompt, note}]
+let answers   = [];     // [{player_id, question_id, body}]
+let sectionOn = null;   // which section is showing
+let saveTimers = {};
+
+async function loadQuestions(){
+  const [qRes, aRes] = await Promise.all([
+    sb.from('game_questions').select('*').order('id'),
+    sb.from('game_answers').select('player_id,question_id,body')
+  ]);
+  if(qRes.error || aRes.error) return (qRes.error || aRes.error);
+  questions = qRes.data || [];
+  answers   = aRes.data || [];
+  return null;
+}
+
+const answerOf = (pid, qid) => {
+  const a = answers.find(x => x.player_id === pid && x.question_id === qid);
+  return a ? a.body : '';
+};
+const answeredCount = pid =>
+  answers.filter(a => a.player_id === pid && a.body && a.body.trim()).length;
+
+function sections(){
+  const seen = [];
+  questions.forEach(q => { if(!seen.includes(q.section)) seen.push(q.section); });
+  return seen;
+}
+
+function firstUnanswered(){
+  const q = questions.find(q => !answerOf(me.id, q.id).trim());
+  return q || null;
+}
+
+async function renderQuestions(){
+  const wrap = $('questionsView');
+
+  if(!questions.length){
+    wrap.innerHTML = '<div class="card"><div class="empty">Loading the questions...</div></div>';
+    const err = await loadQuestions();
+    if(err){
+      wrap.innerHTML = '<div class="card"><div class="empty">'+esc(err.message)+
+        '<div class="hand" style="margin-top:8px">the questions part of the SQL may not have run yet</div></div></div>';
+      return;
+    }
+  }
+  if(!sectionOn){
+    const f = firstUnanswered();
+    sectionOn = f ? f.section : sections()[0];
+  }
+  paintQuestions();
+}
+
+function paintQuestions(){
+  const them = other();
+  const mineN = answeredCount(me.id);
+  const theirN = them ? answeredCount(them.id) : 0;
+  const total = questions.length;
+
+  const prog = (p, n) =>
+    '<div class="pcard"><div class="who">'+esc(p.name)+'</div>'+
+      '<div class="n">'+n+'<small>/'+total+'</small></div>'+
+      '<div class="bar"><i style="width:'+Math.round(n/total*100)+'%;background:'+esc(p.color)+'"></i></div>'+
+    '</div>';
+
+  const chips = sections().map(sec => {
+    const qs = questions.filter(q => q.section === sec);
+    const done = qs.filter(q => answerOf(me.id, q.id).trim()).length;
+    return '<button class="sch'+(sec===sectionOn?' on':'')+'" type="button" data-s="'+esc(sec)+'">'+
+      esc(sec)+'<span class="c">'+done+'/'+qs.length+'</span></button>';
+  }).join('');
+
+  const nextQ = firstUnanswered();
+  const jump = (nextQ && nextQ.section !== sectionOn)
+    ? '<button class="jump" id="jumpBtn" type="button">Next unanswered: number '+nextQ.id+
+      ' in '+esc(nextQ.section)+'</button>' : '';
+
+  const cards = questions.filter(q => q.section === sectionOn).map(q => {
+    const mineA  = answerOf(me.id, q.id);
+    const theirA = them ? answerOf(them.id, q.id) : '';
+    return '<div class="qc" id="q'+q.id+'">'+
+      '<div class="qnum">'+q.id+'</div>'+
+      '<div class="qtext">'+esc(q.prompt)+'</div>'+
+      (q.note ? '<div class="qnote">'+esc(q.note)+'</div>' : '')+
+      '<div class="ans">'+
+        '<div class="lab" style="color:'+esc(me.color)+'">'+
+          '<span class="dot" style="background:'+esc(me.color)+'"></span>You</div>'+
+        '<textarea data-q="'+q.id+'" placeholder="write yours here">'+esc(mineA)+'</textarea>'+
+        '<div class="saved" id="sv'+q.id+'"></div>'+
+      '</div>'+
+      (them ? '<div class="ans">'+
+        '<div class="lab" style="color:'+esc(them.color)+'">'+
+          '<span class="dot" style="background:'+esc(them.color)+'"></span>'+esc(them.name)+'</div>'+
+        (theirA.trim()
+          ? '<div class="theirs">'+esc(theirA)+'</div>'
+          : '<div class="theirs blank">nothing here yet</div>')+
+      '</div>' : '')+
+    '</div>';
+  }).join('');
+
+  $('questionsView').innerHTML =
+    '<div class="dua">'+esc(DUA)+'</div>'+
+    '<div class="prog">'+ prog(me, mineN) + (them ? prog(them, theirN) : '') +'</div>'+
+    '<div class="chips">'+chips+'</div>'+
+    jump +
+    cards;
+
+  // section chips
+  $('questionsView').querySelectorAll('.sch').forEach(b =>
+    b.addEventListener('click', () => { sectionOn = b.dataset.s; paintQuestions(); window.scrollTo(0,0); }));
+
+  // jump to the next one you have not done
+  const jb = $('jumpBtn');
+  if(jb) jb.addEventListener('click', () => {
+    const n = firstUnanswered(); if(!n) return;
+    sectionOn = n.section; paintQuestions();
+    const el = $('q'+n.id);
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'center'});
+            const t = el.querySelector('textarea'); if(t) t.focus(); }
+  });
+
+  // typing saves itself a moment after you stop
+  $('questionsView').querySelectorAll('textarea[data-q]').forEach(t => {
+    t.addEventListener('input', () => {
+      const qid = Number(t.dataset.q);
+      clearTimeout(saveTimers[qid]);
+      $('sv'+qid).textContent = '';
+      saveTimers[qid] = setTimeout(() => saveAnswer(qid, t.value), 800);
+    });
+    t.addEventListener('blur', () => {
+      const qid = Number(t.dataset.q);
+      clearTimeout(saveTimers[qid]);
+      saveAnswer(qid, t.value);
+    });
+  });
+}
+
+async function saveAnswer(qid, body){
+  const cur = answerOf(me.id, qid);
+  if(cur === body) return;
+  const flag = $('sv'+qid);
+  const { error } = await sb.from('game_answers').upsert({
+    player_id: me.id, question_id: qid, body
+  }, { onConflict: 'player_id,question_id' });
+
+  if(error){ if(flag){ flag.style.color='#C0392B'; flag.textContent = error.message; } return; }
+
+  const row = answers.find(a => a.player_id === me.id && a.question_id === qid);
+  if(row) row.body = body;
+  else answers.push({ player_id: me.id, question_id: qid, body });
+
+  if(flag){ flag.style.color=''; flag.textContent = 'saved';
+    setTimeout(() => { if(flag.textContent === 'saved') flag.textContent = ''; }, 1600); }
+
+  // keep the counters and chips honest without losing what is being typed
+  const mineN = answeredCount(me.id);
+  const pc = document.querySelector('.prog .pcard .n');
+  if(pc) pc.innerHTML = mineN + '<small>/' + questions.length + '</small>';
+  const bar = document.querySelector('.prog .pcard .bar i');
+  if(bar) bar.style.width = Math.round(mineN/questions.length*100) + '%';
+  const chip = [...document.querySelectorAll('.sch')].find(c => c.dataset.s === sectionOn);
+  if(chip){
+    const qs = questions.filter(q => q.section === sectionOn);
+    const done = qs.filter(q => answerOf(me.id, q.id).trim()).length;
+    chip.querySelector('.c').textContent = done + '/' + qs.length;
+  }
+}
+
+/* ---------- switching between Games and the questions ---------- */
+document.querySelectorAll('.tnav').forEach(b =>
+  b.addEventListener('click', async () => {
+    document.querySelectorAll('.tnav').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const v = b.dataset.v;
+    $('gamesView').classList.toggle('hide', v !== 'games');
+    $('questionsView').classList.toggle('hide', v !== 'questions');
+    window.scrollTo(0,0);
+    if(v === 'questions') await renderQuestions();
+  }));
+</script>
+</body>
+</html>
