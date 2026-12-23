@@ -710,11 +710,13 @@ function renderStrip(){
 const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 
 /* ---- display helpers per game kind ---- */
+/* a guessing game allows one fewer than its fail_value: 7 means six tries, 6 means five */
+const maxG = g => Number(g.fail_value || 7) - 1;
 function showVal(g, s){
   if(!s) return null;
   if(s.display) return s.display;
   const v = Number(s.value);
-  if(g.input_kind === 'guesses') return s.failed ? 'X/6' : v+'/6';
+  if(g.input_kind === 'guesses') return (s.failed ? 'X' : v)+'/'+maxG(g);
   if(g.input_kind === 'seconds') return mmss(v);
   return v.toLocaleString()+(g.unit && g.unit!=='guesses' && g.unit!=='time' ? ' '+g.unit : '');
 }
@@ -765,7 +767,7 @@ function renderPicker(){
     '<div class="card paste">'+
       '<textarea id="pasteBox" placeholder="or paste any result here and I will work out which game it is"></textarea>'+
       '<div class="hint" id="pasteHint"'+(pasteFlash?' style="color:var(--green)"':'')+'>'+
-        (pasteFlash || 'Works with the share text from Wordle and Krillion.')+'</div>'+
+        (pasteFlash || 'Works with the share text from Wordle, Loop and Krillion.')+'</div>'+
     '</div>';
 
   $('todayWrap').querySelectorAll('[data-open]').forEach(b =>
@@ -837,7 +839,7 @@ function renderOneGame(slug){
 function entryFor(g, s){
   if(g.input_kind === 'guesses'){
     const cur = s ? (s.failed ? 'X' : String(Number(s.value))) : null;
-    const pips = [1,2,3,4,5,6].map(n =>
+    const pips = Array.from({length:maxG(g)}, (_,i) => i+1).map(n =>
       '<button class="pip'+(cur===String(n)?' on':'')+'" data-v="'+n+'">'+n+'</button>').join('')+
       '<button class="pip x'+(cur==='X'?' on':'')+'" data-v="X">X</button>';
     return '<div class="pips">'+pips+'</div>';
@@ -863,7 +865,7 @@ function wireEntries(){
     row.querySelectorAll('.pip').forEach(b =>
       b.addEventListener('click', () => {
         const v = b.dataset.v;
-        saveScore(g, v==='X' ? Number(g.fail_value||7) : Number(v), v==='X'?'X/6':v+'/6', v==='X');
+        saveScore(g, v==='X' ? maxG(g)+1 : Number(v), v+'/'+maxG(g), v==='X');
       }));
     const save = row.querySelector('[data-save]');
     if(save) save.addEventListener('click', () => {
@@ -923,6 +925,13 @@ function parseShare(text){
       : { slug:'wordle', value:+g, display:g+'/6', failed:false };
   }
 
+  // Britannica Loop: "Loop ... 3/5", five guesses
+  m = t.match(/\bloop\b[\s\S]*?\b([1-5X])\s*\/\s*5\b/i) || t.trim().match(/^([1-5X])\s*\/\s*5$/i);
+  if(m){
+    const g = m[1].toUpperCase();
+    return { slug:'loop', value: g === 'X' ? 6 : +g, display:g+'/5', failed: g === 'X' };
+  }
+
   // Krillion: depth in meters
   if(/krillion/i.test(t)){
     let d = t.match(/([\d][\d,\.]*)\s*(?:m\b|meters?\b)/i);
@@ -957,7 +966,7 @@ async function onPaste(){
       hint.textContent = 'Cannot tell which game that is. Use the buttons above.';
       hint.style.color = 'var(--soft)';
     } else {
-      hint.textContent = 'Works with the share text from Wordle and Krillion.';
+      hint.textContent = 'Works with the share text from Wordle, Loop and Krillion.';
       hint.style.color = '';
     }
     return;
@@ -968,7 +977,7 @@ async function onPaste(){
   pasteFlash = 'Saved '+esc(g.name)+': '+esc(r.display);
   await saveScore(g, r.value, r.display, r.failed);   // re-renders the page
   setTimeout(() => { pasteFlash = ''; const h = $('pasteHint');
-    if(h){ h.textContent = 'Works with the share text from Wordle and Krillion.';
+    if(h){ h.textContent = 'Works with the share text from Wordle, Loop and Krillion.';
            h.style.color = ''; } }, 3000);
 }
 
