@@ -250,6 +250,39 @@ table.tbl tr.me td:first-child::after{ content:" (you)"; color:var(--faint); fon
 .zwdone .sm{ font-size:13px; color:var(--soft); margin-top:3px; }
 
 
+/* ---------- Mini Crossword ---------- */
+.mc{ padding:14px 12px 16px; }
+.mcbar{ display:flex; align-items:center; gap:8px; max-width:340px; margin:0 auto 10px; }
+.mctime{ font-family:var(--serif); font-weight:600; font-size:22px; font-variant-numeric:tabular-nums; flex:1; }
+.mcb{ font-size:12px; font-weight:700; color:var(--soft); border:1px solid var(--hair);
+  background:#fff; border-radius:999px; padding:8px 12px; }
+.mcb:hover{ color:var(--deep); border-color:var(--pink); }
+.mcgrid{ display:grid; grid-template-columns:repeat(5,1fr); gap:3px; width:min(100%,300px); margin:0 auto;
+  background:var(--ink); border:3px solid var(--ink); border-radius:10px; overflow:hidden; }
+.mcc{ position:relative; aspect-ratio:1; background:#fff; display:grid; place-items:center; padding:0;
+  font-family:var(--serif); font-weight:600; font-size:27px; line-height:1; text-transform:uppercase; }
+.mcc.blk{ background:var(--ink); }
+.mcc.word{ background:var(--tintA); }
+.mcc.sel{ background:var(--pink); color:#fff; }
+.mcc.bad{ color:#C0392B; text-decoration:line-through; }
+.mcc.sel.bad{ color:#fff; }
+.mcc.ok{ color:var(--green); }
+.mcc.sel.ok{ color:#fff; }
+.mcc i{ position:absolute; top:4px; left:5px; font:700 10.5px/1 var(--sans); opacity:.65; }
+.mcc:focus-visible{ outline:3px solid var(--deep); outline-offset:-3px; }
+.mcclue{ display:flex; align-items:stretch; gap:6px; margin:12px auto 10px; max-width:440px; }
+.mcclue button{ flex:0 0 40px; border:1px solid var(--hair); border-radius:10px; background:#fff;
+  font-size:18px; color:var(--deep); }
+.mcclue .txt{ flex:1; min-height:52px; display:flex; align-items:center; justify-content:center;
+  text-align:center; background:var(--tintA); border-radius:10px; padding:7px 10px;
+  font-size:15px; line-height:1.3; }
+.mcclue .txt b{ margin-right:7px; white-space:nowrap; color:var(--deep); }
+.mclists{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; text-align:left; }
+.mclists h3{ font-family:var(--serif); font-size:15px; margin:0 0 4px; color:var(--deep); }
+.mcl{ display:flex; gap:7px; width:100%; text-align:left; font-size:13.5px; line-height:1.35;
+  padding:6px 5px; border-radius:7px; }
+.mcl b{ min-width:11px; } .mcl.on{ background:var(--tintA); } .mcl.full{ color:var(--faint); }
+
 /* ---------- top level tabs ---------- */
 .topnav{ display:flex; gap:6px; background:var(--panel); border:1px solid var(--hair);
   border-radius:999px; padding:4px; margin-bottom:16px; }
@@ -363,6 +396,7 @@ footer{ text-align:center; padding:28px 0 8px; font-family:var(--hand);
     <div id="scoreStrip"></div>
     <div id="todayWrap"></div>
     <div id="zwordWrap"></div>
+    <div id="miniWrap"></div>
     <div id="standWrap"></div>
     <div id="histWrap"></div>
     </div>
@@ -644,7 +678,7 @@ function headToHead(slug){
 
 /* =====================  RENDER  ===================== */
 function renderAll(){
-  renderStrip(); renderToday(); renderZWord(); renderStandings(); renderHistory();
+  renderStrip(); renderToday(); renderZWord(); renderMini(); renderStandings(); renderHistory();
 }
 
 function renderStrip(){
@@ -676,15 +710,19 @@ function renderStrip(){
 const fmtPts = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 
 /* ---- display helpers per game kind ---- */
+/* a guessing game allows one fewer than its fail_value: 7 means six tries, 6 means five */
+const maxG = g => Number(g.fail_value || 7) - 1;
 function showVal(g, s){
   if(!s) return null;
   if(s.display) return s.display;
   const v = Number(s.value);
-  if(g.input_kind === 'guesses') return s.failed ? 'X/6' : v+'/6';
+  if(g.input_kind === 'guesses') return (s.failed ? 'X' : v)+'/'+maxG(g);
   if(g.input_kind === 'seconds') return mmss(v);
   return v.toLocaleString()+(g.unit && g.unit!=='guesses' && g.unit!=='time' ? ' '+g.unit : '');
 }
 const mmss = n => Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0');
+
+const howWins = g => g.input_kind==='seconds' ? 'fastest wins' : g.direction==='high' ? 'high wins' : 'low wins';
 
 function renderToday(){
   openGame ? renderOneGame(openGame) : renderPicker();
@@ -715,9 +753,9 @@ function renderPicker(){
       val  = '<small>' + esc(them.name) + ' got ' + esc(showVal(g, theirS)) + '</small>';
     }
 
-    return '<button class="gtile '+cls+(g.builtin?' zword':'')+'" type="button" data-open="'+esc(g.slug)+'">'+
+    return '<button class="gtile '+cls+(g.slug==='zword'?' zword':'')+'" type="button" data-open="'+esc(g.slug)+'">'+
       '<span class="tn">'+esc(g.name)+'</span>'+
-      '<span class="ts">'+esc(g.builtin ? 'play it here' : g.direction==='high' ? 'high wins' : 'low wins')+'</span>'+
+      '<span class="ts">'+esc(g.builtin ? 'play it here' : howWins(g))+'</span>'+
       '<span class="tv">'+val+'</span>'+
       '<span class="flag">'+flag+'</span>'+
     '</button>';
@@ -729,7 +767,7 @@ function renderPicker(){
     '<div class="card paste">'+
       '<textarea id="pasteBox" placeholder="or paste any result here and I will work out which game it is"></textarea>'+
       '<div class="hint" id="pasteHint"'+(pasteFlash?' style="color:var(--green)"':'')+'>'+
-        (pasteFlash || 'Works with the share text from Wordle, Krillion and the Mini.')+'</div>'+
+        (pasteFlash || 'Works with the share text from Wordle, Loop and Krillion.')+'</div>'+
     '</div>';
 
   $('todayWrap').querySelectorAll('[data-open]').forEach(b =>
@@ -775,7 +813,7 @@ function renderOneGame(slug){
     '<div class="card"><div class="g" data-g="'+esc(g.slug)+'">'+
       '<div class="ghead">'+
         '<h2>'+esc(g.name)+'</h2>'+
-        '<span class="u">'+esc(g.direction==='high'?'high wins':'low wins')+'</span>'+
+        '<span class="u">'+howWins(g)+'</span>'+
         '<span class="sp"></span>'+
         (g.url ? '<a class="play" href="'+esc(g.url)+'" target="_blank" rel="noopener">Play</a>' : '')+
       '</div>'+
@@ -801,7 +839,7 @@ function renderOneGame(slug){
 function entryFor(g, s){
   if(g.input_kind === 'guesses'){
     const cur = s ? (s.failed ? 'X' : String(Number(s.value))) : null;
-    const pips = [1,2,3,4,5,6].map(n =>
+    const pips = Array.from({length:maxG(g)}, (_,i) => i+1).map(n =>
       '<button class="pip'+(cur===String(n)?' on':'')+'" data-v="'+n+'">'+n+'</button>').join('')+
       '<button class="pip x'+(cur==='X'?' on':'')+'" data-v="X">X</button>';
     return '<div class="pips">'+pips+'</div>';
@@ -814,7 +852,7 @@ function entryFor(g, s){
       (s ? ' <button class="clr" data-clear>clear</button>' : '')+'</div>';
   }
   return '<div class="inline">'+
-    '<input type="number" inputmode="numeric" step="1" min="0" placeholder="meters" data-num value="'+
+    '<input type="number" inputmode="numeric" step="1" min="0" placeholder="'+esc(g.unit==='m'?'meters':g.unit||'score')+'" data-num value="'+
       (s ? Number(s.value) : '')+'">'+
     '<button class="save" data-save>Save</button>'+
     (s ? ' <button class="clr" data-clear>clear</button>' : '')+'</div>';
@@ -827,7 +865,7 @@ function wireEntries(){
     row.querySelectorAll('.pip').forEach(b =>
       b.addEventListener('click', () => {
         const v = b.dataset.v;
-        saveScore(g, v==='X' ? Number(g.fail_value||7) : Number(v), v==='X'?'X/6':v+'/6', v==='X');
+        saveScore(g, v==='X' ? maxG(g)+1 : Number(v), v+'/'+maxG(g), v==='X');
       }));
     const save = row.querySelector('[data-save]');
     if(save) save.addEventListener('click', () => {
@@ -839,7 +877,7 @@ function wireEntries(){
       } else {
         const v = parseFloat(n.value);
         if(isNaN(v) || v < 0){ n.focus(); return; }
-        saveScore(g, v, Math.round(v).toLocaleString()+' m', false);
+        saveScore(g, v, Math.round(v).toLocaleString()+(g.unit ? ' '+g.unit : ''), false);
       }
     });
     const clr = row.querySelector('[data-clear]');
@@ -887,11 +925,11 @@ function parseShare(text){
       : { slug:'wordle', value:+g, display:g+'/6', failed:false };
   }
 
-  // Mini crossword: "...Mini Crossword in 1:12"
-  m = t.match(/mini[^\n]*?\b(\d{1,2}):(\d{2})\b/i);
-  if(m && +m[2] < 60){
-    const s = +m[1]*60 + +m[2];
-    return { slug:'mini', value:s, display:mmss(s), failed:false };
+  // Britannica Loop: "Loop ... 3/5", five guesses
+  m = t.match(/\bloop\b[\s\S]*?\b([1-5X])\s*\/\s*5\b/i) || t.trim().match(/^([1-5X])\s*\/\s*5$/i);
+  if(m){
+    const g = m[1].toUpperCase();
+    return { slug:'loop', value: g === 'X' ? 6 : +g, display:g+'/5', failed: g === 'X' };
   }
 
   // Krillion: depth in meters
@@ -928,7 +966,7 @@ async function onPaste(){
       hint.textContent = 'Cannot tell which game that is. Use the buttons above.';
       hint.style.color = 'var(--soft)';
     } else {
-      hint.textContent = 'Works with the share text from Wordle, Krillion and the Mini.';
+      hint.textContent = 'Works with the share text from Wordle, Loop and Krillion.';
       hint.style.color = '';
     }
     return;
@@ -939,7 +977,7 @@ async function onPaste(){
   pasteFlash = 'Saved '+esc(g.name)+': '+esc(r.display);
   await saveScore(g, r.value, r.display, r.failed);   // re-renders the page
   setTimeout(() => { pasteFlash = ''; const h = $('pasteHint');
-    if(h){ h.textContent = 'Works with the share text from Wordle, Krillion and the Mini.';
+    if(h){ h.textContent = 'Works with the share text from Wordle, Loop and Krillion.';
            h.style.color = ''; } }, 3000);
 }
 
@@ -1171,6 +1209,785 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Enter') zwKey('enter');
   else if(e.key === 'Backspace') zwKey('back');
   else if(/^[a-zA-Z]$/.test(e.key)) zwKey(e.key.toLowerCase());
+});
+/* ===========================================================================
+   MINI CROSSWORD  -  built in, no subscription
+   Same 5x5 for both of you, decided by the date. The clock runs only while the
+   puzzle is on screen, and finishing it writes the time to the board.
+   To change a clue edit MINI_CLUES. To add a puzzle add five rows to
+   MINI_PUZZLES ("." is a black square); every word in it needs a clue.
+   =========================================================================== */
+const MINI_PUZZLES = [
+  "sec..|palm.|areas|.sake|..net",
+  "..bad|.rage|token|uses.|bed..",
+  "..big|.code|panel|area.|yes..",
+  "..hot|.save|raven|amen.|pen..",
+  "ago..|surf.|hydro|.seed|..red",
+  ".par.|arrow|rogue|mount|.fed.",
+  "..two|.thin|arise|line.|log..",
+  "..gas|.nice|movie|used.|men..",
+  "..end|.pray|frame|lose.|use..",
+  "age..|doll.|debit|.sofa|..web",
+  "sat..|exit.|cites|.slap|..era",
+  "..few|.rage|ridge|uses.|bed..",
+  "..rap|.soda|study|eats.|ate..",
+  "off..|deep.|deals|.trek|..say",
+  "..bad|.time|taken|open.|yes..",
+  "..cab|.clue|along|cast.|eye..",
+  "..two|.swan|naive|else.|wet..",
+  "ups..|good.|holes|.line|..dye",
+  "era..|nets.|delay|.fake|..set",
+  "..pop|.save|seven|peer.|add..",
+  "..sea|.star|alert|goes.|owl..",
+  "..tea|.chat|route|arms.|web..",
+  "ash..|real.|males|.slap|..sky",
+  ".chef|trade|range|ended|keys.",
+  "..car|.cage|baked|uses.|yes..",
+  "..few|.male|dense|once.|guy..",
+  "..ram|.race|civil|used.|ten..",
+  ".vast|fence|organ|users|rely.",
+  ".beg.|loved|arena|berry|.dye.",
+  "tea..|earn.|error|.soda|..wet",
+  "..ago|.plan|olive|wake.|eye..",
+  "map..|exit.|tiles|.soap|..try",
+  "arm..|deep.|deals|.flee|..sat",
+  ".rub.|paper|apple|yield|.dry.",
+  "end..|goal.|onion|.else|..yet",
+  "..cap|.lame|token|oven.|yes..",
+  "..gas|.core|frame|lots.|ups..",
+  ".tape|cocoa|adult|gates|eyes.",
+  "sec..|park.|arena|.seen|..key",
+  "..ram|.here|linen|idea.|new..",
+  "..two|.twin|arise|push.|pet..",
+  "cast.|alter|plane|sorts|.west",
+  "era..|golf.|goals|.free|..met",
+  "old..|foul.|faded|.dear|..spy",
+  "..bot|.cave|taken|user.|bed..",
+  "..car|.name|aired|icon.|mel..",
+  "age..|sold.|habit|.love|..wee",
+  "spa..|eats.|alloy|.made|..sat",
+  "..cap|.core|women|idea.|net..",
+  "gas..|echo.|lions|.dock|..key",
+  "..met|.fine|panda|adds.|yes..",
+  "ago..|pond.|poses|.deep|..try",
+  "off..|wait.|error|.menu|..den",
+  "..hot|.wave|given|user.|men..",
+  "..ace|.star|flora|lame.|ups..",
+  "sea..|earn.|treat|.same|..see",
+  ".belt|movie|arena|inner|nets.",
+  ".rid.|moved|agony|purse|.eye.",
+  "..cab|.came|bored|iron.|gel..",
+  "..spa|.stir|mount|adds.|day..",
+  "add..|pros.|poles|.plea|..sky",
+  ".hat.|solid|anime|token|.red.",
+  "..cap|.wage|given|uses.|yes..",
+  "ate..|golf.|orbit|.none|..wee",
+  "arm..|soap.|hopes|.flee|..era",
+  "..cut|.lose|women|over.|net..",
+  "..gap|.true|front|last.|ups..",
+  "all..|pool.|paved|.near|..spy",
+  "..beg|.pray|alarm|cans.|end..",
+  "..old|.clay|elite|gave.|one..",
+  "rap..|icon.|groom|.else|..set",
+  "..hat|.race|movie|used.|den..",
+  "..sea|.scan|party|ages.|new..",
+  "lost.|attic|whole|seven|.rest",
+  "..car|.dome|timed|oven.|yet..",
+  "..pet|.cage|manga|uses.|mel..",
+  ".stem|shave|lakes|opens|went.",
+  "owl..|fail.|fined|.tear|..sky",
+  "..age|.pray|elite|rose.|ate..",
+  "art..|soap.|halls|.deep|..say",
+  ".gap.|serum|eagle|crust|.see.",
+  "..cab|.sage|bored|adds.|gas..",
+  "..hat|.fare|raven|idea.|den..",
+  "..pop|.wave|linen|open.|gel..",
+  "pass.|other|olive|lanes|.sent",
+  "..ago|.know|angle|reef.|mel..",
+  ".ram.|fired|every|dance|.lay.",
+  "..ace|.pray|naive|else.|wee..",
+  "ate..|sand.|hides|.leak|..dry",
+  "..met|.wear|party|eggs.|tee.."
+];
+const MINI_CLUES = {
+  ace:"Top card in the deck",
+  acid:"It turns litmus paper red",
+  acre:"Farm measurement",
+  acute:"Like a 45-degree angle",
+  add:"Put two and two together",
+  adds:"Tosses in",
+  adult:"Grown-up",
+  age:"Number of candles on the cake",
+  ages:"Forever and a day",
+  ago:"In the past",
+  agony:"Extreme pain",
+  aim:"Line up a shot",
+  aired:"Was on TV",
+  alarm:"Snoozed sound",
+  alert:"Phone buzz",
+  alike:"Similar",
+  all:"Every last bit",
+  allow:"Let",
+  alloy:"Bronze or steel",
+  along:"\"Sing ___ with me!\"",
+  alter:"Take in a dress, say",
+  amen:"Last word of a prayer",
+  angel:"Snow shape with wings",
+  angle:"Protractor's measurement",
+  anime:"\"Naruto\" or \"One Piece\"",
+  any:"\"___ questions?\"",
+  app:"Thing you tap on your phone",
+  apple:"One a day keeps the doctor away",
+  area:"Length times width",
+  areas:"Regions",
+  arena:"Concert venue",
+  argue:"Bicker",
+  arise:"Get up",
+  arm:"Shoulder-to-wrist part",
+  arms:"Sleeve fillers",
+  arrow:"Cupid's projectile",
+  art:"Museum display",
+  ash:"What a fire leaves behind",
+  ate:"Had dinner",
+  atlas:"Book of maps",
+  atoms:"Tiny bits of matter",
+  attic:"Room under the roof",
+  aunt:"Mom's sister",
+  axis:"Earth spins on one",
+  bad:"Not good at all",
+  bag:"Purse or tote",
+  baked:"Like bread and cookies",
+  bed:"Best place to be on a cold morning",
+  beg:"Ask on your knees",
+  belly:"Tummy",
+  belt:"It holds your pants up",
+  berry:"Smoothie add-in",
+  big:"Large",
+  bikes:"They have two wheels",
+  bones:"Skeleton parts",
+  bored:"Having nothing to do",
+  borne:"Carried",
+  bot:"Automated account online",
+  brand:"Nike or Gucci",
+  buy:"Purchase",
+  cab:"Ride you hail",
+  cage:"Hamster's home",
+  cakes:"Birthday party desserts",
+  came:"Showed up",
+  cans:"Soup containers",
+  cap:"Baseball hat",
+  caps:"What yelling online is typed in",
+  car:"Thing with four wheels and a trunk",
+  cards:"Uno needs",
+  care:"Give a hoot",
+  carol:"Song sung door to door in December",
+  case:"Phone protector",
+  cast:"Everyone in the movie",
+  cave:"Bat's home",
+  caves:"Places with stalactites",
+  cent:"Penny's worth",
+  chat:"Friendly talk",
+  chef:"Gordon Ramsay, for one",
+  cites:"Quotes as a source",
+  civil:"Polite, if chilly",
+  clan:"Scottish family group",
+  clay:"Potter's material",
+  clean:"Spick-and-span",
+  close:"Shut",
+  clue:"You're reading one",
+  cocoa:"Hot drink with marshmallows",
+  code:"What programmers write",
+  comet:"Halley's ___",
+  core:"Middle of an apple",
+  crane:"Origami bird",
+  creek:"Small stream",
+  crop:"Trim a photo",
+  crust:"Pizza edge",
+  cut:"What scissors do",
+  daily:"Like this puzzle",
+  dance:"Wedding reception activity",
+  day:"24 hours",
+  deals:"Black Friday finds",
+  dear:"Letter opener",
+  debit:"Kind of card tied to your bank account",
+  deep:"Like the far end of the pool",
+  deer:"Bambi, for one",
+  delay:"Bad news on the airport board",
+  den:"Lion's home",
+  dense:"Hard to see through, as fog",
+  deny:"Say it isn't so",
+  dive:"Jump in headfirst",
+  dock:"Spot to tie up a boat",
+  dog:"Pet that plays fetch",
+  doll:"Barbie, for example",
+  dolls:"Kids play house with them",
+  dome:"Mosque's rounded top",
+  drop:"Let go of",
+  dry:"Like a desert",
+  dudes:"Bros",
+  dye:"Change your hair color",
+  eagle:"Bird on the U.S. quarter",
+  earn:"Make money",
+  ears:"Bunny's tallest features",
+  eats:"Has a meal",
+  echo:"Canyon reply",
+  edges:"Puzzle pieces to find first",
+  egg:"Omelet need",
+  eggs:"Carton's dozen",
+  ego:"Inflated sense of self",
+  elbow:"Funny bone's place",
+  elite:"Best of the best",
+  else:"\"Anything ___?\"",
+  end:"The finish",
+  ended:"Finished",
+  ends:"Wraps up",
+  era:"Taylor Swift tour unit",
+  erase:"Rub out",
+  error:"404, for one",
+  event:"Party or concert",
+  every:"Each and ___ one",
+  exit:"Way out",
+  eye:"Needle's hole",
+  eyes:"Windows to the soul",
+  fade:"Barbershop cut",
+  faded:"Like jeans after a hundred washes",
+  fail:"Not pass",
+  fake:"Not real",
+  fancy:"Black tie, say",
+  fare:"Taxi charge",
+  farm:"Old MacDonald's place",
+  fears:"Heights and spiders, for some",
+  fed:"Gave food to",
+  feed:"What you scroll through",
+  feet:"There are three in a yard",
+  fence:"Yard's border",
+  few:"Not many",
+  fine:"\"I'm ___\" (when they are not)",
+  fined:"Gave a ticket to",
+  fired:"Told \"Clean out your desk\"",
+  flee:"Run away",
+  flora:"Plants, to a botanist",
+  flu:"Reason for a winter sick day",
+  foul:"Basketball no-no",
+  four:"Seasons in a year",
+  frame:"Border for a photo",
+  free:"Costing nothing",
+  front:"\"Shotgun!\" seat's place",
+  gap:"Space between two teeth",
+  gas:"Fill-up at the pump",
+  gate:"Airport waiting area",
+  gates:"Microsoft's Bill",
+  gave:"Handed over",
+  gears:"Bike shifter's options",
+  gel:"Hair styling goop",
+  genre:"Rom-com or horror",
+  given:"Provided",
+  goal:"Soccer score",
+  goals:"New Year's resolutions",
+  goats:"They bleat and have beards",
+  goes:"Leaves",
+  golf:"Sport with holes in one",
+  good:"___ morning text",
+  groom:"Man of the hour at a wedding",
+  gross:"\"Ew!\"",
+  gum:"Stuff you chew but don't swallow",
+  guy:"Fella",
+  guys:"Fellas",
+  gym:"Place with treadmills",
+  habit:"Nail biting, for one",
+  halls:"Places to deck with boughs of holly",
+  handy:"Good with tools",
+  hat:"Beanie, for one",
+  haven:"Safe place",
+  here:"\"Present!\"",
+  hide:"Partner of seek",
+  hides:"Stays out of sight",
+  holes:"Swiss cheese features",
+  honor:"Maid of ___",
+  hopes:"Keeps one's fingers crossed",
+  hot:"Like fresh coffee",
+  hydro:"Water-powered, for short",
+  icon:"Little picture on a phone screen",
+  idea:"Light bulb moment",
+  inner:"Opposite of outer",
+  iron:"Wrinkle remover",
+  ivory:"Off-white shade",
+  key:"It opens a lock",
+  keys:"You lose them right before leaving",
+  knee:"Spot for a scrape",
+  know:"Have no doubt",
+  lab:"Beaker's place",
+  lakes:"Michigan and Superior",
+  lame:"Super corny",
+  lanes:"Bowling alley features",
+  last:"Final",
+  late:"Running behind",
+  laws:"Congress passes them",
+  lay:"Put down gently",
+  leak:"Drip under the sink",
+  leap:"Big jump",
+  life:"The board game with a spinner",
+  lin:"\"Hamilton\" creator ___-Manuel Miranda",
+  line:"Wait in one at the DMV",
+  linen:"Breezy summer fabric",
+  lines:"What actors memorize",
+  lions:"Detroit's NFL team",
+  load:"One batch of laundry",
+  loan:"Student's debt",
+  log:"Fireplace piece",
+  lose:"Misplace",
+  lost:"Without a map, maybe",
+  lots:"A whole bunch",
+  love:"Tennis zero",
+  loved:"Adored",
+  loves:"Adores",
+  mad:"Angry",
+  made:"Created",
+  main:"Most important",
+  make:"Create",
+  male:"Rooster or bull",
+  males:"Bucks and bulls",
+  manga:"Japanese comics",
+  map:"\"You are here\" display",
+  maple:"Pancake syrup source",
+  meals:"Breakfast, lunch and dinner",
+  mel:"Gibson or Brooks",
+  men:"Kings and princes, e.g.",
+  menu:"Waiter's handout",
+  mercy:"Kindness from a judge",
+  merge:"Join highway traffic",
+  mess:"Teen's bedroom, often",
+  met:"Was introduced to",
+  minds:"Great ones think alike",
+  mount:"___ Everest",
+  moved:"Changed apartments",
+  movie:"Popcorn accompanier",
+  mud:"Rainy day mess",
+  mum:"British mother",
+  naive:"Too trusting",
+  name:"Thing on a \"Hello\" sticker",
+  near:"Close by",
+  net:"Goalie's backdrop",
+  nets:"Brooklyn's NBA team",
+  new:"Fresh out of the box",
+  nice:"Sweet and kind",
+  node:"Network point",
+  none:"Not a single one",
+  nose:"It runs when you're sick",
+  odd:"Like 1, 3 and 5",
+  off:"Not on",
+  old:"Like an antique",
+  olive:"Oil source",
+  once:"\"___ upon a time...\"",
+  one:"A single",
+  onion:"It makes chefs cry",
+  onset:"Very beginning",
+  open:"Sign in a shop window",
+  opens:"Unlocks",
+  orbit:"Moon's path",
+  order:"\"Can I take your ___?\"",
+  organ:"Heart or liver",
+  other:"This, that or the ___",
+  oven:"Cookie baker",
+  over:"Done and done",
+  owe:"Be in debt to",
+  owl:"Bird that gives a hoot",
+  pale:"In need of some sun",
+  palm:"Beach tree",
+  pan:"Skillet",
+  panda:"Bamboo eater",
+  panel:"Comic strip box",
+  paper:"Rock's conqueror",
+  par:"Golf course standard",
+  park:"Picnic place",
+  party:"Balloons and cake event",
+  pass:"What you say when you skip a turn",
+  paved:"Like roads, but not trails",
+  pay:"Pick up the check",
+  peer:"Someone your age",
+  pen:"It might run out of ink",
+  pet:"Cat or hamster",
+  pilot:"First episode of a show",
+  pins:"Bowling targets",
+  plan:"\"What's the ___?\"",
+  plane:"It has wings and tray tables",
+  play:"Broadway show",
+  plea:"Urgent request",
+  plot:"What happens in the story",
+  poles:"North and South",
+  pond:"Duck's hangout",
+  pool:"Marco Polo spot",
+  pools:"Hotel perks",
+  pop:"Balloon sound",
+  poses:"Yoga class moves",
+  pray:"What Muslims do five times a day",
+  proof:"\"Pics or it didn't happen\" demand",
+  pros:"Cons' opposites",
+  pulse:"Smartwatch reading",
+  purse:"Bag for a wallet and lip gloss",
+  push:"Word on a door",
+  race:"Marathon, for one",
+  rage:"Extreme anger",
+  ram:"Male sheep",
+  range:"Home on the ___",
+  rap:"Kendrick Lamar's genre",
+  rapid:"Super fast",
+  rat:"Subway scurrier in New York",
+  raven:"Edgar Allan Poe bird",
+  raw:"Like sushi fish",
+  real:"Not fake",
+  red:"Stop sign color",
+  reef:"Coral formation",
+  rely:"Count (on)",
+  renew:"Extend a library book",
+  rest:"Take a break",
+  rid:"Get ___ of (toss)",
+  ridge:"Ruffles potato chip feature",
+  rig:"Big truck",
+  rise:"What the sun does in the east",
+  rival:"Joker, to Batman",
+  road:"Trip or rage starter",
+  rogue:"Unpredictable, as an agent",
+  roof:"Top of the house",
+  rose:"Bachelorette's handout",
+  round:"Like a basketball",
+  route:"GPS suggestion",
+  rub:"Massage",
+  run:"Jog, but faster",
+  sage:"Thanksgiving stuffing herb",
+  sake:"\"For goodness' ___!\"",
+  sale:"50% off event",
+  same:"Identical",
+  sand:"Castle material",
+  sat:"Took a chair",
+  save:"What you do before closing a doc",
+  say:"Put into words",
+  scan:"Read a QR code",
+  scary:"Like a haunted house",
+  screw:"Lefty-loosey item",
+  sea:"Dead or Red, for example",
+  seas:"There are seven, they say",
+  sec:"Quick moment, briefly",
+  see:"Use your eyes",
+  seed:"Watermelon spit-out",
+  seek:"Look for",
+  seen:"Left on ___ (ignored by text)",
+  sent:"Hit the paper airplane button",
+  serum:"Skin care step",
+  set:"Match part in tennis",
+  seven:"Days in a week",
+  shape:"Heart or star",
+  shave:"Use a razor",
+  shine:"What stars do",
+  shook:"Totally rattled, in slang",
+  sky:"It's blue on a nice day",
+  slap:"Bass technique, or a palm strike",
+  slow:"Like a turtle",
+  soap:"Bubbly bar",
+  soda:"Fizzy drink",
+  sofa:"Couch",
+  sold:"Auctioneer's shout",
+  solid:"Neither liquid nor gas",
+  sorts:"Does the laundry by color, say",
+  spa:"Place for a facial",
+  spy:"James Bond, for one",
+  star:"Twinkle, twinkle, little thing",
+  stare:"Look for way too long",
+  stat:"Points per game, for one",
+  steel:"Superman is the man of it",
+  stem:"Flower part",
+  stir:"Use a spoon",
+  stove:"Kitchen appliance with burners",
+  study:"Hit the books",
+  surf:"Ride the waves",
+  swan:"Bird in a Tchaikovsky ballet",
+  tab:"One of too many open in your browser",
+  tail:"Wagging part",
+  taken:"\"Is this seat ___?\"",
+  tales:"Fairy ___",
+  tape:"Gift wrapping need",
+  tea:"Chai, for example",
+  tear:"Drop from the eye",
+  tee:"Peg at the driving range",
+  ten:"Number of fingers",
+  tens:"Perfect scores",
+  tents:"Camping gear",
+  thin:"Like a crepe",
+  thing:"The Addams Family's helping hand",
+  thumb:"Texting digit",
+  tiles:"Scrabble pieces",
+  time:"What this puzzle is keeping",
+  timed:"On the clock",
+  title:"Name of a book",
+  today:"Not tomorrow",
+  token:"Monopoly piece",
+  tone:"\"Don't take that ___ with me!\"",
+  torn:"Ripped",
+  toy:"\"___ Story\" (Woody and Buzz film)",
+  trade:"Swap",
+  trap:"Mouse catcher",
+  treat:"Trick's alternative",
+  trek:"Long, hard walk",
+  trio:"Destiny's Child, for one",
+  true:"Not false",
+  try:"Give it a go",
+  tub:"Spot for a bubble bath",
+  twin:"Look-alike sibling, perhaps",
+  twist:"Surprise ending",
+  two:"It takes this many to tango",
+  ugh:"\"This is so annoying!\"",
+  upper:"Kind of body workout",
+  ups:"Company with brown trucks",
+  use:"Put to work",
+  used:"Secondhand",
+  user:"Name on a login screen",
+  users:"People with accounts",
+  uses:"Puts to work",
+  vast:"Huge",
+  verse:"Song part before the chorus",
+  wage:"Hourly pay",
+  wait:"\"Hold on a second!\"",
+  wake:"Stop sleeping",
+  wave:"Hello from across the street",
+  wear:"Have on",
+  web:"Spider's creation",
+  wee:"Tiny, in Scotland",
+  went:"Left",
+  west:"Where the sun sets",
+  wet:"Soaked",
+  whole:"Kind of milk",
+  win:"Come in first",
+  wipe:"Clean a counter",
+  wise:"Like an old owl",
+  wish:"Birthday candle blower's thought",
+  women:"Wives and queens, e.g.",
+  won:"Took home the trophy",
+  yes:"Answer to a proposal, hopefully",
+  yet:"\"Are we there ___?\"",
+  yield:"Triangular road sign"
+};
+const MINI_CHECK = 10, MINI_REVEAL = 20;   // seconds added for help
+
+/* rows -> cells, numbers and the across/down words */
+function miniBuild(rows){
+  const cells = rows.join('').split('');
+  const blk = (r,c) => r<0||c<0||r>4||c>4||cells[r*5+c]==='.';
+  const words = [], num = {}; let n = 0;
+  for(let r=0;r<5;r++) for(let c=0;c<5;c++){
+    if(blk(r,c)) continue;
+    const a = blk(r,c-1) && !blk(r,c+1), d = blk(r-1,c) && !blk(r+1,c);
+    if(!a && !d) continue;
+    num[r*5+c] = ++n;
+    [[a,'A',0,1],[d,'D',1,0]].forEach(([on,dir,dr,dc]) => {
+      if(!on) return;
+      const at = [];
+      for(let y=r,x=c; !blk(y,x); y+=dr, x+=dc) at.push(y*5+x);
+      const w = at.map(i => cells[i]).join('');
+      words.push({ n, dir, at, w, clue:MINI_CLUES[w] || '' });
+    });
+  }
+  words.sort((x,y) => x.dir===y.dir ? x.n-y.n : x.dir<y.dir ? -1 : 1);
+  return { cells, num, words };
+}
+const miniFor = dateStr => {
+  const n = MINI_PUZZLES.length, d = dayNumber(dateStr) - 355;   // 355 = Dec 22 2026
+  return miniBuild(MINI_PUZZLES[((d % n) + n) % n].split('|'));
+};
+
+let mini = null, miniP = null, miniTick = 0, miniMsgT = 0;
+const miniKey = () => 'mini:' + TODAY + ':' + me.id;
+
+function miniLoad(){
+  if(mini) return;
+  miniP = miniFor(TODAY);
+  mini = { fill:Array(25).fill(''), lock:[], bad:[], secs:0, on:false, done:false };
+  try{
+    const o = JSON.parse(localStorage.getItem(miniKey()) || 'null');
+    if(o && Array.isArray(o.fill) && o.fill.length === 25) Object.assign(mini, o);
+  }catch(e){ /* private mode, start fresh */ }
+  mini.word = 0; mini.pos = miniP.words[0].at[0];
+}
+function miniSave(){
+  try{ localStorage.setItem(miniKey(), JSON.stringify({ fill:mini.fill, lock:mini.lock,
+    bad:mini.bad, secs:mini.secs, on:mini.on, done:mini.done })); }catch(e){}
+}
+const miniLive = () => !!(mini && mini.on && !mini.done && $('miniGrid') &&
+  !document.hidden && !$('gamesView').classList.contains('hide'));
+
+setInterval(() => {
+  const now = Date.now(), gap = now - miniTick; miniTick = now;
+  if(!miniLive()) return;
+  mini.secs += Math.min(gap, 2000) / 1000;      // a sleeping phone does not count
+  $('miniTime').textContent = mmss(Math.floor(mini.secs));
+  miniSave();
+}, 500);
+
+function renderMini(){
+  const g = games.find(x => x.slug === 'mini'), box = $('miniWrap');
+  if(!g || !g.builtin || openGame !== 'mini'){ box.innerHTML = ''; return; }
+  miniLoad();
+  const logged = scoreOf(me.id, 'mini', TODAY);
+
+  if(logged || mini.done){
+    box.innerHTML = '<div class="card"><div class="zwdone">'+
+      '<div class="big">'+esc(logged ? showVal(g, logged) : mmss(miniSecs()))+'</div>'+
+      '<div class="sm">'+(logged ? 'Logged to the board. New one at midnight Central.'
+        : 'Solved, but it has not reached the board yet.')+'</div>'+
+      (logged ? '' : '<button class="save" id="miniRetry" type="button" style="margin-top:12px">Save my time</button>')+
+      '<div class="mcgrid" style="margin-top:14px;width:200px">'+miniP.cells.map((ch,i) =>
+        '<div class="mcc'+(ch==='.'?' blk':'')+'" style="font-size:19px">'+(ch==='.'?'':ch)+'</div>').join('')+
+      '</div></div></div>';
+    if(!logged) $('miniRetry').addEventListener('click', miniLog);
+    return;
+  }
+
+  if(!mini.on){
+    box.innerHTML = '<div class="card"><div class="zwdone">'+
+      '<div class="big">Ready?</div>'+
+      '<div class="sm">Same puzzle for both of you. Fastest time wins.<br>'+
+        'The clock pauses if you leave the page.</div>'+
+      '<button class="go" id="miniGo" type="button" style="max-width:220px;margin-top:14px">Start the clock</button>'+
+      '</div></div>';
+    $('miniGo').addEventListener('click', () => {
+      mini.on = true; miniTick = Date.now(); miniSave(); renderMini(); });
+    return;
+  }
+
+  box.innerHTML = '<div class="card"><div class="mc">'+
+    '<div class="mcbar"><span class="mctime" id="miniTime">'+mmss(Math.floor(mini.secs))+'</span>'+
+      '<button class="mcb" id="miniCheck" type="button">Check +'+MINI_CHECK+'s</button>'+
+      '<button class="mcb" id="miniShow" type="button">Letter +'+MINI_REVEAL+'s</button></div>'+
+    '<div class="mcgrid" id="miniGrid"></div>'+
+    '<div class="mcclue"><button id="miniPrev" type="button" aria-label="Previous clue">&lsaquo;</button>'+
+      '<div class="txt" id="miniClue" aria-live="polite"></div>'+
+      '<button id="miniNext" type="button" aria-label="Next clue">&rsaquo;</button></div>'+
+    '<div class="zwmsg" id="miniMsg" style="text-align:center;margin:0"></div>'+
+    '<div class="kb" id="miniKb">'+['qwertyuiop','asdfghjkl','zxcvbnm<'].map(row => '<div class="krow">'+
+      [...row].map(c => c==='<' ? '<button class="key wide" type="button" data-k="back">Del</button>'
+        : '<button class="key" type="button" data-k="'+c+'">'+c+'</button>').join('')+'</div>').join('')+'</div>'+
+    '<div class="mclists" id="miniLists"></div></div></div>';
+
+  $('miniKb').querySelectorAll('.key').forEach(b => b.addEventListener('click', () => miniType(b.dataset.k)));
+  $('miniPrev').addEventListener('click', () => miniHop(-1));
+  $('miniNext').addEventListener('click', () => miniHop(1));
+  $('miniCheck').addEventListener('click', miniCheckAll);
+  $('miniShow').addEventListener('click', miniReveal);
+  $('miniGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if(!b) return;
+    const i = +b.dataset.i;
+    const mine = miniP.words.map((w,k) => w.at.includes(i) ? k : -1).filter(k => k >= 0);
+    // tapping the same square again flips between across and down
+    const same = mine.find(k => miniP.words[k].dir === miniP.words[mini.word].dir);
+    mini.word = i === mini.pos ? (mine.find(k => k !== mini.word) ?? mini.word) : (same ?? mine[0]);
+    mini.pos = i; miniDraw();
+  });
+  $('miniLists').addEventListener('click', e => {
+    const b = e.target.closest('[data-w]'); if(b) miniGoWord(+b.dataset.w);
+  });
+  miniDraw();
+  box.scrollIntoView({ block:'start' });          // board and keyboard fit one phone screen
+}
+
+function miniDraw(){
+  const cur = miniP.words[mini.word];
+  $('miniTime').textContent = mmss(Math.floor(mini.secs));
+  $('miniGrid').innerHTML = miniP.cells.map((ch,i) => ch === '.' ? '<div class="mcc blk"></div>' :
+    '<button type="button" tabindex="-1" data-i="'+i+'" class="mcc'+
+      (i===mini.pos?' sel':cur.at.includes(i)?' word':'')+
+      (mini.bad.includes(i)?' bad':mini.lock.includes(i)?' ok':'')+'">'+
+      (miniP.num[i]?'<i>'+miniP.num[i]+'</i>':'')+mini.fill[i]+'</button>').join('');
+  $('miniClue').innerHTML = '<span><b>'+cur.n+cur.dir+'</b>'+esc(cur.clue)+'</span>';
+  $('miniLists').innerHTML = ['A','D'].map(d => '<div><h3>'+(d==='A'?'Across':'Down')+'</h3>'+
+    miniP.words.map((w,k) => w.dir!==d ? '' : '<button type="button" data-w="'+k+'" class="mcl'+
+      (k===mini.word?' on':'')+(w.at.every(i => mini.fill[i])?' full':'')+'"><b>'+w.n+'</b><span>'+
+      esc(w.clue)+'</span></button>').join('')+'</div>').join('');
+}
+function miniNote(t){
+  const el = $('miniMsg'); if(!el) return;
+  el.textContent = t; clearTimeout(miniMsgT);
+  miniMsgT = setTimeout(() => { el.textContent = ''; }, 2600);
+}
+function miniGoWord(k){
+  mini.word = k;
+  const at = miniP.words[k].at;
+  mini.pos = at.find(i => !mini.fill[i]) ?? at[0];
+  miniDraw();
+}
+const miniHop = by => miniGoWord((mini.word + by + miniP.words.length) % miniP.words.length);
+
+function miniType(k){
+  if(!miniLive()) return;
+  const at = miniP.words[mini.word].at;
+  let p = at.indexOf(mini.pos);
+  const put = (i,v) => { if(!mini.lock.includes(i)){ mini.fill[i] = v; mini.bad = mini.bad.filter(x => x !== i); } };
+  if(k === 'back'){
+    if((!mini.fill[mini.pos] || mini.lock.includes(mini.pos)) && p > 0) mini.pos = at[--p];
+    put(mini.pos, ''); miniSave(); miniDraw(); return;
+  }
+  const wasFull = at.every(i => mini.fill[i]);
+  put(mini.pos, k);
+  miniSave();
+  if(miniFinish()) return;
+  if(at.every(i => mini.fill[i])){
+    if(wasFull && p < at.length-1){ mini.pos = at[p+1]; miniDraw(); return; }
+    // word finished: on to the next one with a gap
+    for(let s=1; s<=miniP.words.length; s++){
+      const w = (mini.word + s) % miniP.words.length;
+      if(miniP.words[w].at.some(i => !mini.fill[i])){ miniGoWord(w); return; }
+    }
+    miniDraw(); return;
+  }
+  // next gap in this word, looking ahead first
+  mini.pos = at.slice(p+1).find(i => !mini.fill[i]) ?? at.find(i => !mini.fill[i]);
+  miniDraw();
+}
+
+function miniFinish(){
+  if(miniP.cells.some((c,i) => c !== '.' && !mini.fill[i])) return false;
+  if(miniP.cells.some((c,i) => c !== '.' && mini.fill[i] !== c)){
+    miniNote('so close, something is off'); return false;
+  }
+  mini.done = true; miniSave(); miniLog();
+  return true;
+}
+const miniSecs = () => Math.max(1, Math.floor(mini.secs));
+async function miniLog(){
+  renderMini();
+  const s = miniSecs();
+  await saveScore(games.find(x => x.slug === 'mini'), s, mmss(s), false);
+}
+function miniCheckAll(){
+  if(!mini.fill.some(Boolean)){ miniNote('nothing to check yet'); return; }
+  mini.secs += MINI_CHECK;
+  mini.bad = mini.fill.map((f,i) => f && f !== miniP.cells[i] ? i : -1).filter(i => i >= 0);
+  miniNote(mini.bad.length ? mini.bad.length+' wrong' : 'all good so far');
+  miniSave(); miniDraw();
+}
+function miniReveal(){
+  if(mini.lock.includes(mini.pos)){ miniNote('that one is already given'); return; }
+  mini.secs += MINI_REVEAL;
+  mini.fill[mini.pos] = miniP.cells[mini.pos];
+  mini.lock.push(mini.pos); mini.bad = mini.bad.filter(i => i !== mini.pos);
+  miniSave();
+  if(!miniFinish()) miniDraw();
+}
+
+document.addEventListener('keydown', e => {
+  if(!user || !miniLive() || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if(tag === 'input' || tag === 'textarea') return;
+  if(e.key === 'Backspace'){ e.preventDefault(); miniType('back'); }
+  else if(e.key === 'Tab'){ e.preventDefault(); miniHop(e.shiftKey ? -1 : 1); }
+  else if(/^[a-zA-Z]$/.test(e.key)) miniType(e.key.toLowerCase());
+  else if(/^Arrow/.test(e.key)){
+    e.preventDefault();
+    const across = /Left|Right/.test(e.key), step = /Right|Down/.test(e.key) ? 1 : -1;
+    const k = miniP.words.findIndex(w => w.dir === (across?'A':'D') && w.at.includes(mini.pos));
+    if(k < 0) return;
+    if(k !== mini.word) mini.word = k;            // first press turns, next one moves
+    else { const at = miniP.words[k].at; mini.pos = at[at.indexOf(mini.pos)+step] ?? mini.pos; }
+    miniDraw();
+  }
 });
 /* ===========================================================================
    THE 100 QUESTIONS
